@@ -240,8 +240,6 @@ root.innerHTML=`<style>
 button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inherit;touch-action:manipulation}
 #pet{display:block;width:var(--size);height:var(--size);border-radius:48%;position:relative}svg{width:100%;overflow:visible}
 #talk{position:absolute;bottom:calc(100% + 7px);right:3px;width:max-content;max-width:min(210px,70vw);padding:11px 15px;border:1px solid #dbd9ee;background:#fff;border-radius:17px 17px 3px 17px;box-shadow:0 5px 22px #32265a12;text-align:left;animation:up .22s ease-out}
-#mini{position:absolute;right:-6px;top:-8px;width:23px;height:23px;border-radius:50%;background:white;border:1px solid #ddd;opacity:0}
-:host(:hover) #mini,#mini:focus-visible{opacity:1}
 #head{transform-origin:50px 56px;transition:transform .32s}#body{transform-origin:50px 90px;animation:breathe 3.1s ease-in-out infinite}
 #eyes{transform-origin:50px 43px;transition:transform .09s}#pupils{transition:transform .2s}
 #closed,#stars,#zzz,#smile{opacity:0}
@@ -254,14 +252,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inhe
 @keyframes breathe{50%{transform:scale(1.012,.968)}}@keyframes hop{45%{transform:translateY(-11px) rotate(-6deg)}}
 @keyframes up{from{opacity:0;transform:translateY(5px)}}@keyframes float{50%{transform:translateY(-4px)}}
 
-@media(hover:none){#mini{opacity:.85}}
-:host([tiny]){--size:36px}:host([tiny]) #mini{opacity:1}
 
 #talk{position:absolute;bottom:auto;right:auto;max-width:min(184px,54vw);font-size:13px;padding:9px 12px;border-radius:14px;pointer-events:auto;animation:none}
-#mini{pointer-events:auto;opacity:0;right:-3px;top:-4px}
-:host([near]) #mini,#mini:focus-visible{opacity:1}
-@media(hover:none){#mini{opacity:.75}}
-:host([air]) #mini{visibility:hidden}
 #head,#body,#tail,#feet,#left,#right,#shade{transform-box:view-box}
 #shade{transform-origin:50px 92px;transition:opacity .15s,transform .15s}
 #feet{transform-origin:50px 86px;transition:transform .18s}
@@ -309,11 +301,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inhe
 <path stroke="#ffaaa1" stroke-linecap="round" stroke-width="4" d="M23 53h5m44 0h5"/></g></g>
 <path id="stars" fill="#ffb532" d="M7 12l3 7 6 2-6 2-3 7-2-7-5-2 5-2zm84-9 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
 <text id="zzz" x="56" y="13" font-size="16" font-weight="bold" fill="#524bb1">z Z</text></svg></div>
-<button id="mini" aria-label="Minimize Ino" title="Minimize">−</button>`;
-const q=s=>root.querySelector(s),pet=q('#pet'),talk=q('#talk'),mini=q('#mini'),eyes=q('#pupils'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+`;
+const q=s=>root.querySelector(s),pet=q('#pet'),talk=q('#talk'),eyes=q('#pupils'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let last=Date.now(),nextChat=0,hide,reset,delay,spot,flight=0,scrolling=false;
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
-const tiny=()=>host.hasAttribute('tiny'),rest=()=>tiny()||reduce.matches||document.hidden;
+const rest=()=>reduce.matches||document.hidden;
 const W=()=>document.documentElement.clientWidth,H=()=>innerHeight,size=()=>pet.offsetWidth;
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const seen=new Set();
@@ -427,7 +419,7 @@ function render(p){
  host.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';
 }
 function land(to,animated){
- render(to);eyes.style.transform='';flight=0;host.removeAttribute('air');
+ render(to);eyes.style.transform='';flight=0;
  if(animated)mood('landing',480);
  clearTimeout(arrival);
  arrival=setTimeout(say,750);
@@ -445,7 +437,7 @@ function update(immediate=false){
  }
  const duration=clamp(300+Math.hypot(to.x-from.x,to.y-from.y)*.64,380,880);
  const start=performance.now(),dir=Math.sign(to.y-from.y);
- host.setAttribute('air','');mood('flying',0);
+ mood('flying',0);
  function tick(now){
   const to=destination;
   const t=clamp((now-start)/duration,0,1),u=t*t*(3-2*t);
@@ -474,10 +466,6 @@ const layout=new ResizeObserver(()=>{dismiss();measureRoute();update()});
 layout.observe(document.body);
 all('.role').forEach(el=>layout.observe(el));
 $('.layer svg').addEventListener('transitionend',()=>{measureRoute();update()});
-mini.onclick=()=>{
- host.toggleAttribute('tiny');mini.title=tiny()?'Restore Ino':'Minimize Ino';
- mini.setAttribute('aria-label',mini.title);mini.textContent=tiny()?'+':'−';wake();resize()
-};
 talk.onclick=dismiss;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();wake()});
 window.addEventListener('scroll',scrollPet,{passive:true});
@@ -490,7 +478,7 @@ document.addEventListener('visibilitychange',resize);
 document.addEventListener('pointermove',e=>{
  if(!spot||e.pointerType==='touch')return;
  const x=e.clientX-spot.x-size()/2,y=e.clientY-spot.y-size()/2,d=Math.hypot(x,y);
- host.toggleAttribute('near',d<size());
+ 
  if(rest()||scrolling||flight)return;
  if(d<size()&&Date.now()-last>2000){wake();mood('curious')}
  eyes.style.transform='translate('+3*x/Math.max(d,65)+'px,'+3*y/Math.max(d,65)+'px)';
