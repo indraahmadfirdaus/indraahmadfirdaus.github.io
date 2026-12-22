@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Indra Akhmad Firdhaus — Developer</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:auto;background:#f8f8f5;color:#19191c;width:min(88%,1040px);font:17px/1.6 Arial,Helvetica,sans-serif;--accent:#5147e8;--line:#dedee2}nav,footer,.line,article,.job,.skills,nav div{display:flex;justify-content:space-between;align-items:center;gap:20px}nav{padding:28px 0;font-size:15px}nav b{font-size:23px;letter-spacing:-1.3px}nav div{gap:32px}a{color:inherit;text-decoration:none;transition:color .18s}a:hover,a:focus-visible,span,#ia-steps button[aria-pressed=true]{color:var(--accent)}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1;letter-spacing:-.065em}header{padding:clamp(64px,10vh,130px) 0 55px}h1{font-size:clamp(45px,11.25vw,128px);line-height:.94;letter-spacing:-.08em;margin-left:-.052em}header p{font-size:clamp(20px,2.5vw,29px);letter-spacing:-.04em;line-height:1.28;margin:32px 0 8px}small,.skills,.ia-k{font:14px/1.6 Consolas,monospace;color:#60606a}header a{display:block;width:fit-content;margin-top:34px;border-bottom:1px solid;font-weight:600;padding-bottom:3px}.skills{justify-content:flex-start;gap:20px;padding:21px 0;border-top:1px solid var(--line)}.skills i{width:4px;height:4px;border-radius:50%;background:var(--accent)}section,footer{padding:80px 0;border-top:1px solid var(--line)}h2{font-size:clamp(37px,5vw,56px);margin-bottom:40px}h3{font-size:29px}article,.job{padding:26px 0;border-top:1px solid var(--line)}article h3,.job small{width:25%}article div,.job div{flex:1}article small,.job strong{display:block}article small{margin-top:5px}#build #ia-steps h2{font-weight:700;letter-spacing:-.065em}#ia-steps .ia-copy{color:#43434c}footer{padding:30px 0;font-size:15px}
+@media(max-width:680px){nav{font-size:13px;flex-wrap:wrap;gap:10px}nav div{gap:13px}nav b{font-size:19px}header{padding:65px 0 43px}header small{font-size:12px}article,.job{display:grid;gap:10px}article h3,.job small{width:auto}section{padding:52px 0}.skills{gap:12px;font-size:13px}#build #ia-steps .ia-copy{min-height:9em}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.ino-row{display:grid!important;grid-template-columns:1fr auto;gap:7px 18px;position:relative;padding:25px 0;border-top:1px solid #8882;color:inherit;text-decoration:none;text-align:left;grid-column:1/-1}
+.ino-row .ino-name{font-family:inherit;font-size:clamp(23px,2.2vw,29px);font-weight:600;line-height:1.2;letter-spacing:-.04em;transition:transform .22s,color .22s;color:inherit}
+.ino-row .ino-desc,.ino-row .ino-meta{grid-column:1;line-height:1.55;color:inherit;opacity:.77;font-size:1rem;max-width:62ch}
+.ino-row .ino-meta{font:13px/1.6 Consolas,monospace;opacity:.65}
+.ino-row .ino-arrow{grid-column:2;grid-row:1;align-self:center;font:24px/1 Arial;color:#5049dc;transition:transform .22s}
+a.ino-row:is(:hover,:focus-visible) .ino-name{transform:translateX(4px);color:#5049dc}
+a.ino-row:is(:hover,:focus-visible) .ino-arrow{transform:translate(3px,-3px)}
+@media(prefers-reduced-motion:reduce){.ino-row *{transition:none!important;transform:none!important}}footer{padding-right:95px;flex-wrap:wrap;gap:12px 22px}footer a:first-child{color:var(--accent);margin-right:auto}footer a:hover{text-decoration:underline}#reliance:target{background:#5147e80a}#reliance{scroll-margin-top:32vh}</style></head><body>
+<nav id="top"><b>indrafrds<span>.</span></b><div><a href="#work">Work</a><a href="#build">How I build</a><a href="#experience">Experience</a></div></nav>
+<header><h1>Indra Akhmad<br>Firdhaus<span>.</span></h1><p>I build software, from the interface to the infrastructure.</p><small>AI-assisted. Spec-driven. Human-reviewed.</small><a href="#work">Explore my work ↓</a></header>
+<div class="skills">Frontend<i></i>Backend<i></i>DevOps</div>
+<section id="work"><h2>Selected work</h2><a class="ino-row" href="#build"><span class="ino-name">Finara</span><span class="ino-desc">An AI assistant for tracking expenses, managing budgets, and understanding spending habits.</span><span class="ino-meta">Next.js · Supabase · DeepSeek · Vercel</span><span class="ino-arrow" aria-hidden="true">↓</span></a>
+<a class="ino-row" href="#reliance"><span class="ino-name">Relipay</span><span class="ino-desc">A mobile wallet with multiple ways to pay.</span><span class="ino-meta">Reliance Capital Management · View experience</span><span class="ino-arrow" aria-hidden="true">↓</span></a>
+<div class="ino-row"><span class="ino-name">Kappabel</span><span class="ino-desc">An internal HR system for managing employee records at Dexa Group.</span><span class="ino-meta">Internal product</span></div></section>
+<section id="build"><div id="ia-steps">
+<style>
+#ia-steps{grid-column:1/-1;width:100%;font:inherit;color:inherit;text-align:left}
+#ia-steps h2{margin:0 0 1rem;letter-spacing:-.045em;line-height:1.1;font-size:clamp(2rem,5vw,3.6rem)}
+#ia-steps .ia-k{font:inherit;font-size:.86em;opacity:.72;margin:0 0 1.1rem}
+#ia-steps .ia-nav{display:flex;gap:clamp(12px,3vw,35px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);margin-top:1.6rem}
+#ia-steps button{font:inherit;font-size:clamp(13px,2.7vw,16px);color:inherit;background:none;border:0;border-radius:0;border-bottom:2px solid transparent;opacity:.62;cursor:pointer;padding:12px 0;transition:opacity .18s}
+#ia-steps button:hover,#ia-steps button[aria-pressed=true]{opacity:1}
+#ia-steps button[aria-pressed=true]{border-color:currentColor}
+#ia-steps .ia-copy{max-width:56ch;margin:1.4rem 0 0;min-height:5em;line-height:1.55;font-size:1.08em}
+</style>
+<p class="ia-k">How I build</p><h2>Spec-driven<br>development.</h2><p style="max-width:60ch;margin-bottom:24px">I write down what a feature should do before I ask an AI agent to build it. Then I review the code and test it against the spec.</p><small>Finara   /   A monthly spending example</small>
+<div class="ia-nav" role="group" aria-label="Finara workflow"><button type="button" aria-pressed="true">Define</button><button type="button" aria-pressed="false">Specify</button><button type="button" aria-pressed="false">Implement</button><button type="button" aria-pressed="false">Verify</button></div>
+<p class="ia-copy" aria-live="polite">Someone asks, “How much did I spend this month?” They want a total they can check against their transactions.</p>
+<script>(()=>{const root=document.getElementById('ia-steps'),p=root.querySelector('.ia-copy'),b=root.querySelectorAll('button'),lines=["Someone asks, “How much did I spend this month?” They want a total they can check against their transactions.","Count expenses from the first day of the current month in the user’s time zone. Exclude transfers between their own accounts.","I give the agent those rules and sample transactions. The database query calculates the total, and the chat interface explains it.","I review the query and test the boundaries. With Rp75,000 in expenses and a Rp200,000 transfer, the answer should still be Rp75,000."];b.forEach((el,i)=>el.addEventListener('click',()=>{if(el.getAttribute('aria-pressed')==='true')return;b.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));p.textContent=lines[i];if(!matchMedia('(prefers-reduced-motion: reduce)').matches)p.animate([{opacity:.3,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'})}))})();</script></div></section>
+<section id="experience"><div class="line"><h2>Experience</h2><small>5+ years</small></div>
+<div class="job"><small>Dec 2026 – Present</small><div><strong>Jasa Marga</strong>IT Management Trainee</div></div><div class="job"><small>Dec 2025 – Nov 2026</small><div><strong>PT Medela Potentia Tbk (Dexa Group)</strong>Software Developer Level 1</div></div><div id="reliance" class="job"><small>Sep 2024 – Nov 2025</small><div><strong>Reliance Capital Management</strong>Full-Stack Engineer</div></div><div class="job"><small>Jun 2022 – Sep 2024</small><div><strong>Flexy Technology</strong>Back-End Engineer</div></div><div class="job"><small>Jul 2021 – Jun 2022</small><div><strong>Edot.id (Nabati Group)</strong>Software Developer</div></div></section>
+<footer>@indrafrds<a href="https://www.linkedin.com/in/indra-ahmad-firdaus" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a><a href="#top">Back to top ↑</a></footer>
+<script id="ino-script">(()=>{
+if(document.getElementById('ino-pet'))return;
+const host=document.createElement('div');host.id='ino-pet';document.body.append(host);
+const root=host.attachShadow({mode:'open'});
+root.innerHTML=`<style>
+:host{position:fixed;right:max(19px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:5000;font:14px/1.45 system-ui;color:#25233b;--size:86px}
+button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inherit;touch-action:manipulation}
+#pet{display:block;width:var(--size);height:var(--size);border-radius:48%;position:relative}svg{width:100%;overflow:visible}
+#talk{position:absolute;bottom:calc(100% + 7px);right:3px;width:max-content;max-width:min(210px,70vw);padding:11px 15px;border:1px solid #dbd9ee;background:#fff;border-radius:17px 17px 3px 17px;box-shadow:0 5px 22px #32265a12;text-align:left;animation:up .22s ease-out}
+#mini{position:absolute;right:-6px;top:-8px;width:23px;height:23px;border-radius:50%;background:white;border:1px solid #ddd;opacity:0}
+:host(:hover) #mini,#mini:focus-visible{opacity:1}
+#head{transform-origin:50px 56px;transition:transform .32s}#body{transform-origin:50px 90px;animation:breathe 3.1s ease-in-out infinite}
+#eyes{transform-origin:50px 43px;transition:transform .09s}#pupils{transition:transform .2s}
+#closed,#stars,#zzz,#smile{opacity:0}
+.blink #eyes,.sleep #eyes,.happy #eyes{transform:scaleY(.04)}
+.sleep #closed,.happy #smile,.happy #stars,.sleep #zzz{opacity:1}
+.curious #head{transform:rotate(-13deg)}.look #head{transform:rotate(9deg)}
+.sleep #head{transform:translateY(7px) rotate(6deg)}.sleep #zzz{animation:float 2s infinite}
+.happy #stars{animation:float 1s infinite}.happy #body{animation:hop .48s ease-out}
+.surprise #eyes{transform:scale(1.09)}.surprise #head{transform:translateY(-4px)}
+@keyframes breathe{50%{transform:scale(1.012,.968)}}@keyframes hop{45%{transform:translateY(-11px) rotate(-6deg)}}
+@keyframes up{from{opacity:0;transform:translateY(5px)}}@keyframes float{50%{transform:translateY(-4px)}}
+@media(max-width:720px){:host{--size:64px;right:12px;bottom:max(10px,env(safe-area-inset-bottom))}}
+@media(hover:none){#mini{opacity:.85}}
+:host([tiny]){--size:36px}:host([tiny]) #mini{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<button id="talk" hidden aria-label="Dismiss message"><span role="status"></span></button>
+<div id="pet" role="img" aria-label="Ino the owl"><svg viewBox="0 0 100 100" aria-hidden="true">
+<ellipse cx="50" cy="92" rx="33" ry="4" fill="#25195d" opacity=".12"/>
+<g id="body" stroke="#292449" stroke-width="3" stroke-linejoin="round">
+<path fill="#7771e6" d="M26 44Q9 67 20 82Q30 93 50 90Q75 93 82 79Q89 69 74 44Z"/>
+<ellipse cx="50" cy="70" rx="21" ry="19" fill="#fff2d7" stroke="none"/>
+<path d="M23 54Q9 59 15 80Q29 76 31 60M77 54Q91 59 85 80Q71 76 69 60" fill="#5651b9"/>
+<path d="M40 71l4 3 4-3m4 0 4 3 4-3m-14 8 4 3 4-3" stroke="#dfb978" fill="none" stroke-width="2"/>
+<path d="M30 91q5-12 13 0ZM57 91q6-12 13 0Z" fill="#ffb549"/>
+<g id="head">
+<path d="M15 32Q10 21 14 9L32 18Q50 12 68 18L86 9Q90 22 85 32C96 57 78 67 50 67S4 57 15 32Z" fill="#7975ea"/>
+<path d="M20 19l8 4-7 4m59-8-8 4 7 4" stroke="none" fill="#c5bbff"/>
+<path d="M50 35C38 17 15 29 17 45Q18 61 39 61L50 64 61 61Q82 61 83 45C85 29 62 17 50 35" fill="#fff5dc" stroke="none"/>
+<g id="eyes" stroke="none"><g id="pupils" fill="#242039">
+<ellipse cx="34" cy="43" rx="10" ry="12"/><ellipse cx="66" cy="43" rx="10" ry="12"/>
+<g fill="white"><circle cx="31" cy="39" r="3.6"/><circle cx="63" cy="39" r="3.6"/><circle cx="38" cy="48" r="1.6"/><circle cx="70" cy="48" r="1.6"/></g></g></g>
+<g fill="none" stroke-linecap="round" stroke-width="4"><path id="closed" d="M26 43q8 8 16 0m16 0q8 8 16 0"/><path id="smile" d="M26 45q8-12 16 0m16 0q8-12 16 0"/></g>
+<path fill="#ffb343" stroke-width="1.9" d="M44 52Q50 46 56 52L50 59Z"/>
+<path stroke="#ffaaa1" stroke-linecap="round" stroke-width="4" d="M23 53h5m44 0h5"/></g></g>
+<path id="stars" fill="#ffb532" d="M7 12l3 7 6 2-6 2-3 7-2-7-5-2 5-2zm84-9 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+<text id="zzz" x="56" y="13" font-size="16" font-weight="bold" fill="#524bb1">z Z</text></svg></div>
+<button id="mini" aria-label="Minimize Ino" title="Minimize">−</button>`;
+const q=s=>root.querySelector(s),pet=q('#pet'),talk=q('#talk'),mini=q('#mini'),eyes=q('#pupils'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let last=Date.now(),reset,hide,delay,next=0;
+function mood(m,d=2000){clearTimeout(reset);pet.className=m;if(d)reset=setTimeout(()=>pet.className='',d)}
+function dismiss(){clearTimeout(hide);talk.hidden=true}
+function say(s){dismiss();talk.firstElementChild.textContent=s;talk.hidden=false;hide=setTimeout(dismiss,4500)}
+function active(){last=Date.now();if(pet.classList.contains('sleep'))mood('surprise',800)}
+const messages={
+top:['Hi, I’m Ino! Welcome to Indra’s corner.','happy'],
+work:['Curious about Finara? Follow the arrow to see how Indra tests it.','curious'],
+build:['Would you count a transfer to savings as spending? Try Verify.','look'],
+experience:['Indra went from building payment tools to working in IT at Jasa Marga.','surprise'],
+
+};
+const seen=new Set();
+function speak(){
+ if(document.hidden||host.hasAttribute('tiny')||Date.now()-last>30000)return;
+ const sections=Array.from(document.querySelectorAll('section'));
+ const key=scrollY+innerHeight>=document.documentElement.scrollHeight-5?'experience':sections.filter(s=>s.getBoundingClientRect().top<innerHeight*.46).pop()?.id||'top';
+ if(!messages[key]||seen.has(key))return;
+ if(Date.now()<next){schedule(next-Date.now());return}
+ seen.add(key);next=Date.now()+8500;
+ const [line,face]=messages[key];say(line);mood(face,1900);
+}
+function schedule(ms=850){clearTimeout(delay);delay=setTimeout(speak,ms)}
+schedule(550);
+window.addEventListener('scroll',()=>schedule(),{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){active();schedule()}});
+mini.onclick=()=>{dismiss();const tiny=host.toggleAttribute('tiny');mini.textContent=tiny?'+':'−';mini.title=tiny?'Restore Ino':'Minimize Ino';mini.setAttribute('aria-label',mini.title);if(!tiny){active();schedule()}};
+talk.onclick=dismiss;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();active()});
+window.addEventListener('scroll',active,{passive:true});
+document.addEventListener('pointermove',e=>{if(reduce.matches||host.hasAttribute('tiny')||e.pointerType==='touch')return;
+const r=pet.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,k=Math.max(140,Math.hypot(x,y));
+eyes.style.transform='translate('+3*x/k+'px,'+3*y/k+'px)'},{passive:true});
+pet.onpointerenter=e=>{if(e.pointerType==='mouse'&&!reduce.matches){active();mood('curious',950)}};
+function idle(){
+setTimeout(idle,3500+Math.random()*4000);
+if(document.hidden||reduce.matches||host.hasAttribute('tiny')||!talk.hidden)return;
+if(Date.now()-last>32000){mood('sleep',0);return}
+if(pet.className)return;
+const m=['blink','curious','look','blink','happy'][Math.floor(Math.random()*5)];
+mood(m,m==='blink'?155:1650);
+
+}idle();
+})();</script></body></html>
