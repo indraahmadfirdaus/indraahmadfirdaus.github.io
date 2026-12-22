@@ -244,17 +244,49 @@ button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inhe
 @media(max-width:720px){:host{--size:64px;right:12px;bottom:max(10px,env(safe-area-inset-bottom))}}
 @media(hover:none){#mini{opacity:.85}}
 :host([tiny]){--size:36px}:host([tiny]) #mini{opacity:1}
+
+:host{top:0;left:0;right:auto;bottom:auto;--size:72px;pointer-events:none;visibility:hidden}
+@media(max-width:760px){:host{--size:53px}}
+#talk{position:absolute;bottom:auto;right:auto;max-width:min(184px,54vw);font-size:13px;padding:9px 12px;border-radius:14px;pointer-events:auto;animation:none}
+#mini{pointer-events:auto;opacity:0;right:-3px;top:-4px}
+:host([near]) #mini,#mini:focus-visible{opacity:1}
+@media(hover:none){#mini{opacity:.75}}
+:host([air]) #mini{visibility:hidden}
+#head,#body,#tail,#feet,#left,#right,#shade{transform-box:view-box}
+#shade{transform-origin:50px 92px;transition:opacity .15s,transform .15s}
+#feet{transform-origin:50px 86px;transition:transform .18s}
+#left{transform-origin:24px 56px}#right{transform-origin:76px 56px}
+#tail{transform-origin:50px 75px;transition:opacity .16s;opacity:0}
+.flying #tail{opacity:1;animation:sway .33s infinite alternate ease-in-out}
+.flying #left{animation:wingL .26s ease-in-out infinite alternate}
+.flying #right{animation:wingR .26s ease-in-out infinite alternate}
+.flying #feet{transform:translateY(-7px) scale(.6)}
+.flying #shade{opacity:0;transform:scaleX(.2)}
+.flying #body{animation:none}
+.flying #head{transform:translateY(-2px)}
+.ready #body{animation:crouch .2s ease-in forwards}
+.landing #body{animation:land .48s ease-out}
+.groom #head{animation:preen 1.5s ease-in-out}
+.groom #left{transform:rotate(32deg)}
+.drowsy #eyes{transform:scaleY(.46)}
+.drowsy #head{transform:translateY(4px) rotate(5deg)}
+@keyframes wingL{from{transform:rotate(30deg) scale(1.45,1.6)}to{transform:rotate(125deg) scale(1.6,1.9)}}
+@keyframes wingR{from{transform:rotate(-30deg) scale(1.45,1.6)}to{transform:rotate(-125deg) scale(1.6,1.9)}}
+@keyframes sway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes crouch{to{transform:scale(1.09,.80)}}
+@keyframes land{0%{transform:scale(.95,1.06)}30%{transform:scale(1.08,.82)}65%{transform:scale(.98,1.04)}}
+@keyframes preen{25%,65%{transform:translate(-6px,10px) rotate(-26deg)}45%{transform:translate(-4px,6px) rotate(-17deg)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <button id="talk" hidden aria-label="Dismiss message"><span role="status"></span></button>
 <div id="pet" role="img" aria-label="Ino the owl"><svg viewBox="0 0 100 100" aria-hidden="true">
-<ellipse cx="50" cy="92" rx="33" ry="4" fill="#25195d" opacity=".12"/>
+<ellipse id="shade" cx="50" cy="92" rx="33" ry="4" fill="#25195d" opacity=".12"/>
 <g id="body" stroke="#292449" stroke-width="3" stroke-linejoin="round">
-<path fill="#7771e6" d="M26 44Q9 67 20 82Q30 93 50 90Q75 93 82 79Q89 69 74 44Z"/>
+<path id="tail" d="M39 75L35 99 48 96 53 102 65 97 60 75Z" fill="#5651b9"/><path fill="#7771e6" d="M26 44Q9 67 20 82Q30 93 50 90Q75 93 82 79Q89 69 74 44Z"/>
 <ellipse cx="50" cy="70" rx="21" ry="19" fill="#fff2d7" stroke="none"/>
-<path d="M23 54Q9 59 15 80Q29 76 31 60M77 54Q91 59 85 80Q71 76 69 60" fill="#5651b9"/>
+<path id="left" d="M23 54Q9 59 15 80Q29 76 31 60Z" fill="#5651b9"/><path id="right" d="M77 54Q91 59 85 80Q71 76 69 60Z" fill="#5651b9"/>
 <path d="M40 71l4 3 4-3m4 0 4 3 4-3m-14 8 4 3 4-3" stroke="#dfb978" fill="none" stroke-width="2"/>
-<path d="M30 91q5-12 13 0ZM57 91q6-12 13 0Z" fill="#ffb549"/>
+<path id="feet" d="M30 91q5-12 13 0ZM57 91q6-12 13 0Z" fill="#ffb549"/>
 <g id="head">
 <path d="M15 32Q10 21 14 9L32 18Q50 12 68 18L86 9Q90 22 85 32C96 57 78 67 50 67S4 57 15 32Z" fill="#7975ea"/>
 <path d="M20 19l8 4-7 4m59-8-8 4 7 4" stroke="none" fill="#c5bbff"/>
@@ -269,47 +301,216 @@ button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inhe
 <text id="zzz" x="56" y="13" font-size="16" font-weight="bold" fill="#524bb1">z Z</text></svg></div>
 <button id="mini" aria-label="Minimize Ino" title="Minimize">−</button>`;
 const q=s=>root.querySelector(s),pet=q('#pet'),talk=q('#talk'),mini=q('#mini'),eyes=q('#pupils'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let last=Date.now(),reset,hide,delay,next=0;
-function mood(m,d=2000){clearTimeout(reset);pet.className=m;if(d)reset=setTimeout(()=>pet.className='',d)}
-function dismiss(){clearTimeout(hide);talk.hidden=true}
-function say(s){dismiss();talk.firstElementChild.textContent=s;talk.hidden=false;hide=setTimeout(dismiss,4500)}
-function active(){last=Date.now();if(pet.classList.contains('sleep'))mood('surprise',800)}
-const messages={
-top:['Hi, I’m Ino! Welcome to Indra’s corner.','happy'],
-work:['Finara helps you see where your money goes.','curious'],
-
-experience:['Indra went from building payment tools to working in IT at Jasa Marga.','surprise'],
-
-};
+let last=Date.now(),lastFlight=0,nextChat=0,hide,reset,delay,frame,flight,launch,spot,sequence=0;
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const tiny=()=>host.hasAttribute('tiny'),rest=()=>tiny()||reduce.matches||document.hidden;
+const W=()=>document.documentElement.clientWidth,H=()=>innerHeight,size=()=>pet.offsetWidth;
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const seen=new Set();
-function speak(){
- if(document.hidden||host.hasAttribute('tiny')||Date.now()-last>30000)return;
- const sections=Array.from(document.querySelectorAll('section'));
- const key=scrollY+innerHeight>=document.documentElement.scrollHeight-5?'experience':sections.filter(s=>s.getBoundingClientRect().top<innerHeight*.46).pop()?.id||'top';
- if(!messages[key]||seen.has(key))return;
- if(Date.now()<next){schedule(next-Date.now());return}
- seen.add(key);next=Date.now()+8500;
- const [line,face]=messages[key];say(line);mood(face,1900);
+function mood(name,d=1500){
+ clearTimeout(reset);pet.className=name;
+ if(d)reset=setTimeout(()=>pet.className='',d);
 }
-function schedule(ms=850){clearTimeout(delay);delay=setTimeout(speak,ms)}
-schedule(550);
-window.addEventListener('scroll',()=>schedule(),{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){active();schedule()}});
-mini.onclick=()=>{dismiss();const tiny=host.toggleAttribute('tiny');mini.textContent=tiny?'+':'−';mini.title=tiny?'Restore Ino':'Minimize Ino';mini.setAttribute('aria-label',mini.title);if(!tiny){active();schedule()}};
-talk.onclick=dismiss;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();active()});
-window.addEventListener('scroll',active,{passive:true});
-document.addEventListener('pointermove',e=>{if(reduce.matches||host.hasAttribute('tiny')||e.pointerType==='touch')return;
-const r=pet.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,k=Math.max(140,Math.hypot(x,y));
-eyes.style.transform='translate('+3*x/k+'px,'+3*y/k+'px)'},{passive:true});
-pet.onpointerenter=e=>{if(e.pointerType==='mouse'&&!reduce.matches){active();mood('curious',950)}};
-function idle(){
-setTimeout(idle,3500+Math.random()*4000);
-if(document.hidden||reduce.matches||host.hasAttribute('tiny')||!talk.hidden)return;
-if(Date.now()-last>32000){mood('sleep',0);return}
-if(pet.className)return;
-const m=['blink','curious','look','blink','happy'][Math.floor(Math.random()*5)];
-mood(m,m==='blink'?155:1650);
+function dismiss(){clearTimeout(hide);talk.hidden=true}
+function wake(){
+ last=Date.now();
+ if(!flight&&!launch&&pet.matches('.sleep,.drowsy'))mood('surprise',850);
+}
+// Measure visible copy, controls and artwork, including wrapped lines.
+function obstacles(){
+ const out=[],range=document.createRange();
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ for(let n=walker.nextNode();n;n=walker.nextNode()){
+  if(!n.textContent.trim()||n.parentElement.closest('script,style,svg,[inert],.demo'))continue;
+  range.selectNodeContents(n);
+  for(const r of range.getClientRects())if(r.bottom>0&&r.top<H()&&r.width)out.push(r);
+ }
+ for(const el of all('nav a,header a,.layer svg,.project svg,.demo,.cta,footer a,.summary i,.detail a:not([inert] a)')){
+  const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<H())out.push(r);
+ }
+ return out;
+}
+function clear(x,y,w,h,blocks,pad=5){
+ return x>=6&&y>=8&&x+w<=W()-6&&y+h<=H()-8&&!blocks.some(r=>x<r.right+pad&&x+w>r.left-pad&&y<r.bottom+pad&&y+h>r.top-pad);
+}
+function perches(blocks){
+ const n=size(),list=[];
+ function add(key,x,y,home=false){
+  x=Math.round(x);y=Math.round(y);
+  if(clear(x-2,y-5,n+6,n+1,blocks,2))list.push({key,x,y,home});
+ }
+ const rect=s=>$(s).getBoundingClientRect();
+ const stack=rect('.layer svg'),demo=rect('.demo'),name=rect('h1');
+ add('stack',stack.left+stack.width*.5-n/2,stack.top-n-2);
+ add('hero',name.left+name.width*.78-n/2,name.top-n-5);
+ add('finara',demo.right-n-24,demo.top-n-2);
+ for(const id of ['work','experience']){
+  const r=rect('#'+id);add(id,r.right-n-14,r.top-n-2);
+ }
+ for(const el of all('.project')){
+  const r=el.getBoundingClientRect();
+  add(el.id,r.right-n-10,r.top-n-2);
+  const icon=el.querySelector("svg").getBoundingClientRect();
+  add(el.id,icon.left+(icon.width-n)/2,icon.top-n-5);
+ }
+ const foot=rect('footer');
+ add('footer',foot.right-n-12,foot.top-n-2);
+ add('home',W()-n-18,H()-n-17,true);
+ for(const y of [H()-n-15,H()*.69,H()*.39,18]){
+  for(const x of [W()-n-13,13])add('edge',x,y,true);
+ }
+ if(!list.length)for(let y=H()-n-15;y>=15;y-=12){
+  add('edge',W()-n-13,y,true);add('edge',14,y,true);if(list.length)break;
+ }
+ return list;
+}
+function say(){
+ if(rest()||!spot||Date.now()<nextChat||Date.now()-last>30000)return;
+ const messages={hero:'Hi, I’m Ino!',stack:'Try switching layers!',work:'Here’s what Indra builds.',finara:'Where did my snack money go?',relipay:'I’m keeping an eye on that card.',kappabel:'Do owls get an ID too?',dms:'Careful with that top box!',delivery:'Race you there!',experience:'Indra’s now at Jasa Marga.',footer:'Thanks for stopping by!'};
+ const key=messages[spot.key]?spot.key:scrollY<80?'hero':$('#experience').getBoundingClientRect().top<H()*.5?'experience':'work';
+ if(seen.has(key))return;
+ const n=size(),{x,y}=spot,blocks=obstacles();
+ talk.firstElementChild.textContent=messages[key];talk.hidden=false;
+ const w=talk.offsetWidth,h=talk.offsetHeight;
+ const cx=clamp(x+(n-w)/2,10,W()-w-10),cy=y+(n-h)/2;
+ const pos=[[x-w-10,cy],[x+n+10,cy],[cx,y-h-10],[cx,y+n+9]].find(([a,b])=>clear(a,b,w,h,blocks,10));
+ if(!pos){dismiss();return}
+ talk.style.left=(pos[0]-x)+'px';talk.style.top=(pos[1]-y)+'px';
+ talk.animate([{opacity:0},{opacity:1}],{duration:200});
+ seen.add(key);nextChat=Date.now()+26000;hide=setTimeout(dismiss,3900);
+}
+function place(p){
+ spot=p;host.style.visibility=p?'visible':'hidden';
+ if(p)host.style.transform='translate('+p.x+'px,'+p.y+'px)';
+}
+function stop(){
+ sequence++;clearTimeout(launch);launch=0;
+ if(flight){flight.cancel();flight=null}eyes.style.transform='';
+ if(host.hasAttribute('air')){host.removeAttribute('air');mood('',0)}
+ dismiss();
+}
+function fly(to){
+ if(!spot||rest()||Math.hypot(to.x-spot.x,to.y-spot.y)<18){place(to);return}
+ stop();const token=sequence,from=spot,dx=to.x-from.x,dy=to.y-from.y;
+ const dist=Math.hypot(dx,dy),sign=Math.sign(dx),n=size();
+ const lift=Math.min(155,dist*.32);
+ lastFlight=Date.now();host.setAttribute('air','');mood('ready',0);
+ if(Math.random()<.24){
+  const plume=document.createElement('span');
+  plume.style.cssText='position:fixed;pointer-events:none;z-index:4999;width:7px;height:15px;border-radius:100% 0;background:#a49af3;left:'+(from.x+n*.5)+'px;top:'+(from.y+n*.7)+'px';
+  document.body.append(plume);
+  const drift=plume.animate([{opacity:0},{opacity:.8,transform:'translate(-11px,9px) rotate(42deg)'},{opacity:0,transform:'translate(9px,46px) rotate(155deg)'}],{duration:1250,delay:180,fill:'both'});
+  drift.onfinish=()=>plume.remove();
+ }
+ eyes.style.transform='translate('+sign*3+'px,'+Math.sign(dy)*2+'px)';
+ launch=setTimeout(()=>{
+  launch=0;mood('flying',0);
+  const keys=Array.from({length:31},(_,i)=>{
+   const t=i/30,u=t*t*(3-2*t),arc=Math.sin(Math.PI*t);
+   const x=from.x+dx*u,y=Math.max(9,from.y+dy*u-lift*arc);
+   return {transform:'translate('+x+'px,'+y+'px) rotate('+(sign*arc*(14-12*t))+'deg) scale('+(1-.13*arc)+')'};
+  });
+  flight=host.animate(keys,{duration:clamp(620+dist*.84,800,1580),easing:'linear'});
+  flight.onfinish=()=>{
+   if(token!==sequence)return;
+   flight=null;host.removeAttribute('air');eyes.style.transform='';
+   place(to);mood('landing',540);setTimeout(()=>{if(token===sequence)say()},600);
+  };
+ },195);
+}
+function settle(prefer,move=false){
+ const blocks=obstacles(),options=perches(blocks);
+ const home=options.find(p=>p.home),special=options.filter(p=>!p.home);
+ let dest=options.find(p=>p.key===prefer);
+ if(rest())dest=home||options[0];
+ if(!dest&&move){
+  const choices=special.filter(p=>p.key!==spot?.key);
+  dest=choices[Math.floor(Math.random()*choices.length)]||home;
+ }
+ dest=dest||home||options[0];
+ if(!dest){place(null);return}
+ if(move&&spot&&!rest())fly(dest);else place(dest);
+}
 
-}idle();
+let prev=scrollY,speed=0;
+function scrollPet(){
+ const delta=scrollY-prev;prev=scrollY;speed=Math.max(speed,Math.abs(delta));wake();stop();clearTimeout(delay);
+ if(spot&&!spot.home)place({...spot,y:spot.y-delta});
+ if(!frame)frame=requestAnimationFrame(()=>{
+  frame=0;
+  if(spot&&!clear(spot.x-2,spot.y-5,size()+6,size()+1,obstacles(),2))place(null);
+ });
+ delay=setTimeout(()=>{
+  if(!spot)settle();
+  if(speed>95&&spot&&!rest())mood('surprise',850);
+  speed=0;
+  if(!rest()&&Date.now()-lastFlight>11500)settle(null,true);
+  if(!launch&&!flight)say();
+ },520);
+}
+function resize(){
+ stop();clearTimeout(delay);settle();
+}
+function react(key,face){
+ wake();if(rest())return;
+ stop();clearTimeout(delay);mood(face,1150);
+ delay=setTimeout(()=>{
+  const match=perches(obstacles()).find(p=>p.key===key);
+  if(match&&spot?.key!==key&&Date.now()-lastFlight>4500)fly(match);
+  else if(!spot||!clear(spot.x-2,spot.y-5,size()+6,size()+1,obstacles(),2))settle();
+ },500);
+}
+all('.layer').forEach(el=>el.addEventListener('click',()=>react('stack','happy')));
+$('.demo button').addEventListener('click',()=>react('finara','happy'));
+all('button.summary,.project').forEach(el=>el.addEventListener('click',()=>react('experience','curious')));
+const layout=new ResizeObserver(()=>{
+ if(!talk.hidden)dismiss();
+ if(spot&&!flight&&!launch&&!clear(spot.x-2,spot.y-5,size()+6,size()+1,obstacles(),2))settle();
+});
+const reactions=new MutationObserver(changes=>{
+ if(rest()||!spot||flight||launch)return;
+ for(const {target} of changes){
+  if(target.classList.contains('moving')&&spot.key===target.id){
+   eyes.style.transform='translateY(3px)';mood('curious');
+   setTimeout(()=>{if(!flight)eyes.style.transform=''},1550);
+  }
+ }
+});
+all('.project').forEach(el=>reactions.observe(el,{attributes:true,attributeFilter:['class']}));
+layout.observe($('.timeline'));
+mini.onclick=()=>{host.toggleAttribute('tiny');mini.title=tiny()?'Restore Ino':'Minimize Ino';mini.setAttribute('aria-label',mini.title);mini.textContent=tiny()?'+':'−';wake();resize()};
+talk.onclick=dismiss;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();wake()});
+window.addEventListener('scroll',scrollPet,{passive:true});
+window.addEventListener('resize',resize);
+reduce.addEventListener('change',resize);
+document.addEventListener('visibilitychange',()=>{stop();if(!document.hidden){wake();resize()}});
+document.addEventListener('pointermove',e=>{
+ if(!spot||e.pointerType==='touch')return;
+ const x=e.clientX-spot.x-size()/2,y=e.clientY-spot.y-size()/2,d=Math.hypot(x,y);
+ host.toggleAttribute('near',d<size());
+ if(rest()||flight||launch)return;
+ if(d<size()&&Date.now()-last>2000){wake();mood('curious')}
+ if(!pet.matches('.sleep,.drowsy'))eyes.style.transform='translate('+3*x/Math.max(d,65)+'px,'+3*y/Math.max(d,65)+'px)';
+},{passive:true});
+function idle(){
+ setTimeout(idle,2800+Math.random()*3300);
+ if(rest()||flight||launch||!spot||!talk.hidden)return;
+ const elapsed=Date.now()-last;
+ if(elapsed>33000){mood('sleep',0);return}
+ if(elapsed>25500){mood('drowsy',0);return}
+ if(pet.className)return;
+ const m=['blink','blink','curious','look','happy','groom'][Math.floor(Math.random()*6)];
+ mood(m,m==='blink'?165:1700);
+}
+function roam(){
+ setTimeout(roam,21000+Math.random()*18000);
+ if(rest()||flight||launch||Date.now()-last>30000||Date.now()-lastFlight<15500||!talk.hidden)return;
+ settle(null,true);
+}
+settle();idle();roam();
+delay=setTimeout(()=>{
+ if(!rest()&&scrollY<60)settle(W()<761?'hero':'stack',true);
+ if(!launch&&!flight)say();
+},1400);
 })();</script></body></html>
