@@ -301,7 +301,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inhe
 <text id="zzz" x="56" y="13" font-size="16" font-weight="bold" fill="#524bb1">z Z</text></svg></div>
 <button id="mini" aria-label="Minimize Ino" title="Minimize">−</button>`;
 const q=s=>root.querySelector(s),pet=q('#pet'),talk=q('#talk'),mini=q('#mini'),eyes=q('#pupils'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let last=Date.now(),lastFlight=0,nextChat=0,hide,reset,delay,frame,flight,launch,spot,sequence=0;
+let last=Date.now(),lastFlight=0,nextChat=0,hide,reset,delay,flight,launch,spot,sequence=0;
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const tiny=()=>host.hasAttribute('tiny'),rest=()=>tiny()||reduce.matches||document.hidden;
 const W=()=>document.documentElement.clientWidth,H=()=>innerHeight,size=()=>pet.offsetWidth;
@@ -365,7 +365,7 @@ function perches(blocks){
  return list;
 }
 function say(){
- if(rest()||!spot||Date.now()<nextChat||Date.now()-last>30000)return;
+ if(scrolling||rest()||!spot||Date.now()<nextChat||Date.now()-last>30000)return;
  const messages={hero:'Hi, I’m Ino!',stack:'Try switching layers!',work:'Here’s what Indra builds.',finara:'Where did my snack money go?',relipay:'I’m keeping an eye on that card.',kappabel:'Do owls get an ID too?',dms:'Careful with that top box!',delivery:'Race you there!',experience:'Indra’s now at Jasa Marga.',footer:'Thanks for stopping by!'};
  const key=messages[spot.key]?spot.key:scrollY<80?'hero':$('#experience').getBoundingClientRect().top<H()*.5?'experience':'work';
  if(seen.has(key))return;
@@ -379,9 +379,13 @@ function say(){
  talk.animate([{opacity:0},{opacity:1}],{duration:200});
  seen.add(key);nextChat=Date.now()+26000;hide=setTimeout(dismiss,3900);
 }
+function dock(){
+ const n=size();
+ return {key:'dock',home:true,x:Math.max(10,W()-n-14),y:Math.max(14,H()-n-18)};
+}
 function place(p){
- spot=p;host.style.visibility=p?'visible':'hidden';
- if(p)host.style.transform='translate('+p.x+'px,'+p.y+'px)';
+ spot=p;host.style.visibility='visible';
+ host.style.transform='translate('+p.x+'px,'+p.y+'px)';
 }
 function stop(){
  sequence++;clearTimeout(launch);launch=0;
@@ -428,30 +432,52 @@ function settle(prefer,move=false){
   dest=choices[Math.floor(Math.random()*choices.length)]||home;
  }
  dest=dest||home||options[0];
- if(!dest){place(null);return}
+ if(!dest)dest=dock();
  if(move&&spot&&!rest())fly(dest);else place(dest);
 }
 
-let prev=scrollY,speed=0;
-function scrollPet(){
- const delta=scrollY-prev;prev=scrollY;speed=Math.max(speed,Math.abs(delta));wake();stop();clearTimeout(delay);
- if(spot&&!spot.home)place({...spot,y:spot.y-delta});
- if(!frame)frame=requestAnimationFrame(()=>{
-  frame=0;
-  if(spot&&!clear(spot.x-2,spot.y-5,size()+6,size()+1,obstacles(),2))place(null);
+let prev=scrollY,speed=0,scrolling=false,returnTrip=null,scrollEnd;
+function cancelReturn(){
+ if(returnTrip){returnTrip.cancel();returnTrip=null;host.removeAttribute('air');mood('',0)}
+}
+function follow(){
+ // Sample the rendered position before cancelling an in-progress flight.
+ const r=host.getBoundingClientRect(),to=dock();
+ stop();cancelReturn();place(to);
+ const dx=to.x-r.left,dy=to.y-r.top,dist=Math.hypot(dx,dy);
+ if(rest()||dist<12)return;
+ const lift=Math.min(64,dist*.16,Math.max(0,Math.min(r.top,to.y)-12));
+ const frames=Array.from({length:17},(_,i)=>{
+  const t=i/16,arc=Math.sin(Math.PI*t);
+  const x=r.left+dx*t,y=r.top+dy*t-lift*arc;
+  return {transform:'translate('+x+'px,'+y+'px) rotate('+(Math.sign(dx)*9*arc)+'deg) scale('+(1-.12*arc)+')'};
  });
- delay=setTimeout(()=>{
-  if(!spot)settle();
-  if(speed>95&&spot&&!rest())mood('surprise',850);
-  speed=0;
-  if(!rest()&&Date.now()-lastFlight>11500)settle(null,true);
-  if(!launch&&!flight)say();
- },520);
+ host.setAttribute('air','');mood('flying',0);
+ returnTrip=host.animate(frames,{duration:clamp(200+dist*.32,230,480),easing:'ease-out'});
+ returnTrip.onfinish=()=>{returnTrip=null;host.removeAttribute('air');mood('landing',420)};
+}
+function scrollPet(){
+ const delta=scrollY-prev;prev=scrollY;speed=Math.max(speed,Math.abs(delta));
+ wake();dismiss();clearTimeout(delay);clearTimeout(scrollEnd);
+ if(!scrolling){scrolling=true;follow()}
+ scrollEnd=setTimeout(()=>{
+  scrolling=false;
+  const fast=speed>95;speed=0;
+  if(document.hidden)return;
+  const free=clear(spot.x-2,spot.y-5,size()+6,size()+1,obstacles(),2);
+  if(!free||(!rest()&&Date.now()-lastFlight>11500))settle(null,true);
+  if(!launch&&!flight){
+   if(fast&&!rest())mood('surprise',850);
+   say();
+  }
+ },550);
 }
 function resize(){
- stop();clearTimeout(delay);settle();
+ stop();cancelReturn();clearTimeout(delay);
+ if(scrolling)place(dock());else settle();
 }
 function react(key,face){
+ if(scrolling)return;
  wake();if(rest())return;
  stop();clearTimeout(delay);mood(face,1150);
  delay=setTimeout(()=>{
@@ -465,10 +491,10 @@ $('.demo button').addEventListener('click',()=>react('finara','happy'));
 all('button.summary,.project').forEach(el=>el.addEventListener('click',()=>react('experience','curious')));
 const layout=new ResizeObserver(()=>{
  if(!talk.hidden)dismiss();
- if(spot&&!flight&&!launch&&!clear(spot.x-2,spot.y-5,size()+6,size()+1,obstacles(),2))settle();
+ if(!scrolling&&spot&&!flight&&!launch&&!clear(spot.x-2,spot.y-5,size()+6,size()+1,obstacles(),2))settle();
 });
 const reactions=new MutationObserver(changes=>{
- if(rest()||!spot||flight||launch)return;
+ if(scrolling||rest()||!spot||flight||launch)return;
  for(const {target} of changes){
   if(target.classList.contains('moving')&&spot.key===target.id){
    eyes.style.transform='translateY(3px)';mood('curious');
@@ -489,13 +515,13 @@ document.addEventListener('pointermove',e=>{
  if(!spot||e.pointerType==='touch')return;
  const x=e.clientX-spot.x-size()/2,y=e.clientY-spot.y-size()/2,d=Math.hypot(x,y);
  host.toggleAttribute('near',d<size());
- if(rest()||flight||launch)return;
+ if(scrolling||rest()||flight||launch)return;
  if(d<size()&&Date.now()-last>2000){wake();mood('curious')}
  if(!pet.matches('.sleep,.drowsy'))eyes.style.transform='translate('+3*x/Math.max(d,65)+'px,'+3*y/Math.max(d,65)+'px)';
 },{passive:true});
 function idle(){
  setTimeout(idle,2800+Math.random()*3300);
- if(rest()||flight||launch||!spot||!talk.hidden)return;
+ if(scrolling||rest()||flight||launch||!spot||!talk.hidden)return;
  const elapsed=Date.now()-last;
  if(elapsed>33000){mood('sleep',0);return}
  if(elapsed>25500){mood('drowsy',0);return}
@@ -505,7 +531,7 @@ function idle(){
 }
 function roam(){
  setTimeout(roam,21000+Math.random()*18000);
- if(rest()||flight||launch||Date.now()-last>30000||Date.now()-lastFlight<15500||!talk.hidden)return;
+ if(scrolling||rest()||flight||launch||Date.now()-last>30000||Date.now()-lastFlight<15500||!talk.hidden)return;
  settle(null,true);
 }
 settle();idle();roam();
