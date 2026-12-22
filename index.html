@@ -16,7 +16,7 @@ header p{max-width:32ch}
 .layer[aria-pressed=true] svg{transform:translate(-13%,-44%);--face:#645bf5;--side:#4237ce;--edge:#382db3;--ink:white;filter:drop-shadow(0 8px 6px #372d9c26)}
 .layer:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(hover:hover){.layer:hover{color:var(--accent)}.layer[aria-pressed=false]:hover svg{transform:translate(-5%,-48%)}}
-@media(max-width:760px){header{grid-template-columns:1fr;gap:24px;padding:50px 0 25px}header h1{font-size:11.25vw}header a{margin-top:22px}.stack{max-width:315px}.layer{font-size:14px}}
+@media(max-width:760px){header{grid-template-columns:1fr;gap:24px;padding:50px 0 56px}header h1{font-size:11.25vw}header a{margin-top:22px}.stack{max-width:315px}.layer{font-size:14px}}
 
 section{padding:68px 0 76px}
 section span,footer span{color:inherit}
@@ -103,11 +103,7 @@ section{padding:45px 0}h2{gap:10px;margin-bottom:30px;font-size:clamp(30px,8.5vw
 .detail{padding:0 8px 0 0;font-size:15px}footer{padding:30px 68px 65px 0;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.play *{animation:none!important}}
-/* Keep work links and timeline controls clear of Ino's flight path. */
-@media(max-width:1000px){
- body{width:auto;margin-left:4%;margin-right:max(58px,7%)}
- footer{padding-right:0}
-}
+@media(max-width:720px){.feature{margin-bottom:58px}#work{padding-bottom:62px}.pair{row-gap:42px}.feature .demo{margin-top:14px}footer{padding-right:0}}
 @media(max-width:480px){
  header h1{font-size:10.4vw}
  .project{grid-template-columns:1fr 19vw}
@@ -239,8 +235,7 @@ const root=host.attachShadow({mode:'open'});
 root.innerHTML=`<style>
 :host{display:block;position:fixed;top:0;left:0;z-index:5000;font:14px/1.45 system-ui;color:#25233b;--size:clamp(48px,4.8vw,72px);width:var(--size);height:var(--size);pointer-events:none;visibility:visible}
 #pet>svg{display:block;width:100%;height:100%;overflow:visible}
-#pet:after{content:"";position:absolute;left:12%;right:12%;bottom:4%;height:3px;border-radius:50%;background:#52479e80}
-:host([air]) #pet:after{opacity:0}
+
 
 button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inherit;touch-action:manipulation}
 #pet{display:block;width:var(--size);height:var(--size);border-radius:48%;position:relative}svg{width:100%;overflow:visible}
@@ -332,16 +327,16 @@ function wake(){
  if(!flight&&pet.matches('.sleep,.drowsy'))mood('surprise',850);
 }
 // Measure visible copy, controls and artwork, including wrapped lines.
-function obstacles(){
+function obstacles(full=false){
  const out=[],range=document.createRange();
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  for(let n=walker.nextNode();n;n=walker.nextNode()){
   if(!n.textContent.trim()||n.parentElement.closest('script,style,svg,[inert],.demo'))continue;
   range.selectNodeContents(n);
-  for(const r of range.getClientRects())if(r.bottom>0&&r.top<H()&&r.width)out.push(r);
+  for(const r of range.getClientRects())if((full||r.bottom>0&&r.top<H())&&r.width&&!(full&&n.parentElement.closest("h1")))out.push(r);
  }
  for(const el of all('nav a,header a,.layer svg,.project svg,.demo,.cta,footer a,.summary i,.detail a:not([inert] a)')){
-  const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<H())out.push(r);
+  const r=el.getBoundingClientRect();if(full||r.bottom>0&&r.top<H())out.push(r);
  }
  return out;
 }
@@ -364,27 +359,68 @@ function say(){
  seen.add(key);nextChat=Date.now()+26000;hide=setTimeout(dismiss,3900);
 }
 
-// Stops always increase in screen Y. No element scrolls the bird off the page.
-const route=[
- ['hero',.06],['stack',.19],['work',.32],['finara',.45],
- ['relipay',.58],['delivery',.71],['experience',.83],['footer',.96]
-];
-let current=-1,arrival=0;
-function targetIndex(){
- const max=Math.max(1,document.documentElement.scrollHeight-H());
- const progress=clamp(scrollY/max,0,1);
- const thresholds=[.045,.18,.30,.43,.57,.71,.92];
- let i=thresholds.filter(t=>progress>=t).length;
- if(current>0&&i<current&&progress>thresholds[current-1]-.012)i=current;
- return i;
+// Cache document-space perches. Scrolling only projects them into the viewport.
+let current='',arrival=0,stops=[],destination;
+function measureRoute(){
+ const n=size(),offset=scrollY;
+ const blocks=obstacles(true);
+ stops=[];
+ function add(key,cx,line,ignore){
+  const x=Math.round(cx-n/2),y=Math.round(line-n*.91);
+  if(x<9||x+n>W()-9)return false;
+  if(blocks.some(r=>r!==ignore&&x<r.right+4&&x+n>r.left-4&&y<r.bottom+5&&line>r.top-1))return false;
+  stops.push({key,x,y:y+offset});return true;
+ }
+ const name=$('h1'),font=parseFloat(getComputedStyle(name).fontSize);
+ const letter=document.createRange(),word=name.firstChild;
+ letter.setStart(word,word.length-1);letter.setEnd(word,word.length);
+ const d=letter.getBoundingClientRect();
+ const top=name.getBoundingClientRect().top+font*.121;
+ stops.push({key:'hero',x:Math.round(d.left+d.width*.48-n/2),y:Math.round(top-n*.91+offset)});
+ const stack=$('.layer svg').getBoundingClientRect();
+ if(W()<=760)add('stack',stack.left+stack.width/2,stack.top-4);
+ function ledge(key,el,ratios,bottom=false){
+  const r=el.getBoundingClientRect();
+  for(const frac of ratios)if(add(key,r.left+r.width*frac,bottom?r.bottom-1:r.top))break;
+ }
+ ledge('work',$('#work'),[.32,.7,.16]);
+ const panel=$('.demo').getBoundingClientRect();
+ add('finara',panel.left+panel.width*.78,panel.top,blocks.find(r=>r.top===panel.top&&r.width===panel.width));
+ const projects=all('.project');
+ projects.forEach((el,i)=>{
+  if(i%2&&el.getBoundingClientRect().top===projects[i-1].getBoundingClientRect().top)return;
+  const target=i===2&&W()>720?projects[3]:el;
+  ledge(target.id,target,[.8,.67,.53,.35,.18,.9]);
+ });
+ ledge('experience',$('#experience'),[.26,.64,.8]);
+ all('.role').forEach((el,i)=>{
+  if(i%2===0)ledge('job'+i,el,[.78,.64,.87,.44,.22],true);
+ });
+ ledge('footer',$('footer'),[.47,.28,.75]);
 }
-function point(index){
- const v=window.visualViewport,n=size();
- const w=Math.min(W(),v?.width||W()),h=Math.min(H(),v?.height||H());
+function point(){
+ const v=window.visualViewport,n=size(),w=Math.min(W(),v?.width||W()),h=Math.min(H(),v?.height||H());
  const top=v?.offsetTop||0,left=v?.offsetLeft||0;
- const edge=clamp((w-1040)/4-n/2,7,45);
- return {key:route[index][0],x:Math.round(left+Math.max(0,w-n-edge)),
- y:Math.round(top+16+Math.max(0,h-n-38)*route[index][1])};
+ const max=document.documentElement.scrollHeight-H();
+ const focus=top+h*.36;
+ let best=null,score=Infinity;
+ for(const anchor of stops){
+  const y=anchor.y-scrollY;
+  if(y<top+14||y+n>top+h-15||anchor.x<left+6||anchor.x+n>left+w-6)continue;
+  const priority=(scrollY<Math.max(35,stops[0].y-14)&&anchor.key==='hero')||(max-scrollY<36&&anchor.key==='footer');
+  const distance=priority?-1:Math.abs(y+n/2-focus);
+  if(distance<score){best={...anchor,y};score=distance}
+ }
+ // A small viewport or zoom can put every ledge out of frame.
+ if(best)return best;
+ const blocks=obstacles();
+ for(let y=top+h-n-19;y>top+15;y-=12){
+  for(const ratio of [.76,.25,.5,.92,.08]){
+   const x=clamp(left+w*ratio-n/2,left+9,left+w-n-9);
+   if(clear(x,y,n,n,blocks,4))return {key:'gap',x,y};
+  }
+ }
+ return {key:'edge',x:left+Math.max(6,w-n-9),y:top+Math.max(12,h-n-20)};
 }
 function render(p){
  spot=p;
@@ -397,22 +433,26 @@ function land(to,animated){
  arrival=setTimeout(say,750);
 }
 function update(immediate=false){
- const i=targetIndex();
- if(!immediate&&i===current)return;
- current=i;dismiss();clearTimeout(arrival);cancelAnimationFrame(flight);
- const to=point(i),from=spot;
+ const to=point(),from=spot;
+ destination=to;
+ if(!immediate&&to.key===current){
+  if(!flight)render(to);
+  return;
+ }
+ current=to.key;dismiss();clearTimeout(arrival);cancelAnimationFrame(flight);
  if(immediate||rest()||!from){
   mood('',0);land(to,false);return;
  }
- const duration=clamp(360+Math.abs(to.y-from.y)*.8,400,920);
+ const duration=clamp(300+Math.hypot(to.x-from.x,to.y-from.y)*.64,380,880);
  const start=performance.now(),dir=Math.sign(to.y-from.y);
  host.setAttribute('air','');mood('flying',0);
  function tick(now){
+  const to=destination;
   const t=clamp((now-start)/duration,0,1),u=t*t*(3-2*t);
   if(t>=1){land(to,true);return}
   const arc=Math.sin(Math.PI*t);
-  render({key:to.key,x:from.x+(to.x-from.x)*u-arc*Math.min(10,size()*.13),
-   y:from.y+(to.y-from.y)*u});
+  render({key:to.key,x:from.x+(to.x-from.x)*u,
+   y:from.y+(to.y-from.y)*u-arc*Math.min(85,Math.max(0,Math.min(from.y,to.y)-14))});
   eyes.style.transform='translateY('+dir*2*arc+'px)';
   flight=requestAnimationFrame(tick);
  }
@@ -423,15 +463,17 @@ function scrollPet(){
  update();
  delay=setTimeout(()=>{scrolling=false;update();if(!flight)say()},550);
 }
-function resize(){dismiss();update(true)}
+function resize(){dismiss();measureRoute();update(true)}
 function react(face){
  wake();dismiss();
  if(!flight&&!rest())mood(face,1050);
 }
 all('.layer,.demo button').forEach(el=>el.addEventListener('click',()=>react('happy')));
 all('button.summary,.project').forEach(el=>el.addEventListener('click',()=>react('curious')));
-const layout=new ResizeObserver(dismiss);
-layout.observe($('.timeline'));
+const layout=new ResizeObserver(()=>{dismiss();measureRoute();update()});
+layout.observe(document.body);
+all('.role').forEach(el=>layout.observe(el));
+$('.layer svg').addEventListener('transitionend',()=>{measureRoute();update()});
 mini.onclick=()=>{
  host.toggleAttribute('tiny');mini.title=tiny()?'Restore Ino':'Minimize Ino';
  mini.setAttribute('aria-label',mini.title);mini.textContent=tiny()?'+':'−';wake();resize()
@@ -453,7 +495,7 @@ document.addEventListener('pointermove',e=>{
  if(d<size()&&Date.now()-last>2000){wake();mood('curious')}
  eyes.style.transform='translate('+3*x/Math.max(d,65)+'px,'+3*y/Math.max(d,65)+'px)';
 },{passive:true});
-update(true);
+measureRoute();update(true);
 setInterval(()=>{
  if(rest()||flight||scrolling||!talk.hidden||pet.className)return;
  mood('blink',160);
