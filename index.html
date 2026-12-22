@@ -183,7 +183,7 @@ for (const layer of layers) {
 const demo=document.querySelector('.demo');
 function replay(){demo.classList.remove('play');void demo.offsetWidth;demo.classList.add('play')}
 demo.querySelector('button').onclick=replay;
-const reveal=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){replay();reveal.disconnect()}},{threshold:.35});
+const reveal=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){replay();reveal.disconnect()}},{rootMargin:"0px 0px 48px 0px",threshold:0});
 reveal.observe(demo);
 // Play once on entry, then re-arm once the illustration has left the viewport.
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -426,8 +426,9 @@ function land(to,animated){
 }
 function update(immediate=false){
  const to=point(),from=spot;
+ const shift=destination?Math.hypot(to.x-destination.x,to.y-destination.y):0;
  destination=to;
- if(!immediate&&to.key===current){
+ if(!immediate&&to.key===current&&shift<48){
   if(!flight)render(to);
   return;
  }
@@ -450,31 +451,51 @@ function update(immediate=false){
  }
  flight=requestAnimationFrame(tick);
 }
+// Mobile browser bars resize the visual viewport during momentum scrolling.
+let pending=0,dirty=false,layoutWidth=W();
+function refreshRoute(remeasure=false){
+ dirty=dirty||remeasure;
+ if(pending)return;
+ pending=requestAnimationFrame(()=>{
+  pending=0;
+  if(dirty){measureRoute();dirty=false}
+  update();
+ });
+}
 function scrollPet(){
  scrolling=true;wake();dismiss();clearTimeout(delay);
- update();
+ refreshRoute();
  delay=setTimeout(()=>{scrolling=false;update();if(!flight)say()},550);
 }
-function resize(){dismiss();measureRoute();update(true)}
+function viewportChanged(){
+ dismiss();
+ const width=W(),changed=layoutWidth!==width;
+ layoutWidth=width;
+ refreshRoute(changed);
+}
+function restore(){
+ cancelAnimationFrame(pending);pending=0;dirty=false;
+ layoutWidth=W();dismiss();measureRoute();update(true);
+}
 function react(face){
  wake();dismiss();
  if(!flight&&!rest())mood(face,1050);
 }
 all('.layer,.demo button').forEach(el=>el.addEventListener('click',()=>react('happy')));
 all('button.summary,.project').forEach(el=>el.addEventListener('click',()=>react('curious')));
-const layout=new ResizeObserver(()=>{dismiss();measureRoute();update()});
+const layout=new ResizeObserver(()=>{dismiss();refreshRoute(true)});
 layout.observe(document.body);
 all('.role').forEach(el=>layout.observe(el));
-$('.layer svg').addEventListener('transitionend',()=>{measureRoute();update()});
+$('.layer svg').addEventListener('transitionend',()=>refreshRoute(true));
 talk.onclick=dismiss;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();wake()});
 window.addEventListener('scroll',scrollPet,{passive:true});
-window.addEventListener('resize',resize);
-window.visualViewport?.addEventListener('resize',resize);
-window.visualViewport?.addEventListener('scroll',resize);
-window.addEventListener('pageshow',resize);
-reduce.addEventListener('change',resize);
-document.addEventListener('visibilitychange',resize);
+window.addEventListener('resize',viewportChanged);
+window.visualViewport?.addEventListener('resize',viewportChanged);
+window.visualViewport?.addEventListener('scroll',viewportChanged);
+window.addEventListener('pageshow',restore);
+reduce.addEventListener('change',restore);
+document.addEventListener('visibilitychange',restore);
 document.addEventListener('pointermove',e=>{
  if(!spot||e.pointerType==='touch')return;
  const x=e.clientX-spot.x-size()/2,y=e.clientY-spot.y-size()/2,d=Math.hypot(x,y);
