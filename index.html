@@ -9,7 +9,7 @@
 .ino-row .ino-arrow{grid-column:2;grid-row:1;align-self:center;font:24px/1 Arial;color:#5049dc;transition:transform .22s}
 a.ino-row:is(:hover,:focus-visible) .ino-name{transform:translateX(4px);color:#5049dc}
 a.ino-row:is(:hover,:focus-visible) .ino-arrow{transform:translate(3px,-3px)}
-@media(prefers-reduced-motion:reduce){.ino-row *{transition:none!important;transform:none!important}}footer{padding-right:95px;flex-wrap:wrap;gap:12px 22px}footer a:first-child{color:var(--accent);margin-right:auto}footer a:hover{text-decoration:underline}#reliance:target{background:#5147e80a}#reliance{scroll-margin-top:32vh}
+@media(prefers-reduced-motion:reduce){.ino-row *{transition:none!important;transform:none!important}}footer{padding-right:95px;flex-wrap:wrap;gap:12px 22px}footer a:first-child{color:var(--accent);margin-right:auto}footer a:hover{text-decoration:underline}
 header{display:grid;grid-template-columns:1.75fr 1fr;align-items:center;gap:3%;padding-bottom:clamp(70px,11vh,140px)}
 header h1{font-size:clamp(48px,8.7vw,103px)}
 header p{max-width:32ch}
@@ -24,7 +24,11 @@ header p{max-width:32ch}
 .layer:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(hover:hover){.layer:hover{color:var(--accent)}.layer[aria-pressed=false]:hover svg{transform:translate(-5%,-48%)}}
 @media(max-width:760px){header{grid-template-columns:1fr;gap:24px;padding:50px 0 25px}header h1{font-size:11.25vw}header a{margin-top:22px}.stack{max-width:315px}.layer{font-size:14px}}
-.job:target{background:#5147e80a}.job[id]{scroll-margin-top:32vh}
+.job[id]{position:relative;isolation:isolate;scroll-margin-top:32vh}
+.job[id]::before{content:"";position:absolute;inset:6px max(-22px,-3.6vw);z-index:-1;background:#5147e810;border-radius:10px;opacity:0;transition:opacity .2s ease}
+.job:target::before{opacity:1}
+.job:target strong{color:#4036ba}
+@media(prefers-reduced-motion:reduce){.job[id]::before{transition:none}}
 </style></head><body>
 <nav id="top"><b>indrafrds<span>.</span></b><div><a href="#work">Work</a><a href="#experience">Experience</a></div></nav>
 <header><div><h1>Indra Akhmad<br>Firdhaus<span>.</span></h1><p>I build software, from the interface to the infrastructure.</p><a href="#work">Explore my work ↓</a></div><div class="stack" role="group" aria-label="Explore the software stack">
@@ -60,7 +64,7 @@ for (const layer of layers) {
 <a class="ino-row" href="#medela"><span class="ino-name">Kappabel</span><span class="ino-desc">An internal HR system for managing employee records at Dexa Group.</span><span class="ino-meta">PT Medela Potentia · View experience</span><span class="ino-arrow" aria-hidden="true">↓</span></a></section>
 
 <section id="experience"><div class="line"><h2>Experience</h2><small>5+ years</small></div>
-<div class="job"><small>Dec 2026 – Present</small><div><strong>Jasa Marga</strong>IT Management Trainee</div></div><div id="medela" class="job"><small>Dec 2025 – Nov 2026</small><div><strong>PT Medela Potentia Tbk (Dexa Group)</strong>Software Developer Level 1</div></div><div id="reliance" class="job"><small>Sep 2024 – Nov 2025</small><div><strong>Reliance Capital Management</strong>Full-Stack Engineer</div></div><div class="job"><small>Jun 2022 – Sep 2024</small><div><strong>Flexy Technology</strong>Back-End Engineer</div></div><div class="job"><small>Jul 2021 – Jun 2022</small><div><strong>Edot.id (Nabati Group)</strong>Software Developer</div></div></section>
+<div class="job"><small>Dec 2026 – Present</small><div><strong>PT Jasa Marga (Persero) Tbk</strong>IT Management Trainee</div></div><div id="medela" class="job"><small>Dec 2025 – Nov 2026</small><div><strong>PT Medela Potentia Tbk (Dexa Group)</strong>Software Developer Level 1</div></div><div id="reliance" class="job"><small>Sep 2024 – Nov 2025</small><div><strong>Reliance Capital Management</strong>Full-Stack Engineer</div></div><div class="job"><small>Jun 2022 – Sep 2024</small><div><strong>Flexy Technology</strong>Back-End Engineer</div></div><div class="job"><small>Jul 2021 – Jun 2022</small><div><strong>Edot.id (Nabati Group)</strong>Software Developer</div></div></section>
 <footer>@indrafrds<a href="https://www.linkedin.com/in/indra-ahmad-firdaus" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a><a href="#top">Back to top ↑</a></footer>
 <script id="ino-script">(()=>{
 if(document.getElementById('ino-pet'))return;
