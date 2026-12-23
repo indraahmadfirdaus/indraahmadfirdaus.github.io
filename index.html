@@ -293,7 +293,7 @@ section{padding:45px 0}h2{gap:10px;margin-bottom:30px;font-size:clamp(30px,8.5vw
 <svg viewBox="0 0 120 120" aria-hidden="true" stroke="#3830a0" stroke-width="1.9" stroke-linejoin="round">
 <g transform="translate(11 56)"><path d="M0 11 23 0 46 11 23 23Z" fill="#eeeaff"/><path d="M0 11 23 23V49L0 37Z" fill="#8e83fa"/><path d="M23 23 46 11V37L23 49Z" fill="#6254d9"/><path d="M9 7 32 19v10l6-3V15L15 4Z" stroke-width="1.2" fill="#d5ceff"/><path d="M5 29l10 5m-10 0 6 3" stroke="#fff" stroke-width="2.4"/></g><g transform="translate(63 56)"><path d="M0 11 23 0 46 11 23 23Z" fill="#eeeaff"/><path d="M0 11 23 23V49L0 37Z" fill="#ada5ff"/><path d="M23 23 46 11V37L23 49Z" fill="#7369eb"/><path d="M9 7 32 19v10l6-3V15L15 4Z" stroke-width="1.2" fill="#d5ceff"/><path d="M5 29l10 5m-10 0 6 3" stroke="#fff" stroke-width="2.4"/></g>
 <g class="mov"><g transform="translate(37 17)"><path d="M0 11 23 0 46 11 23 23Z" fill="#eeeaff"/><path d="M0 11 23 23V49L0 37Z" fill="#7767fa"/><path d="M23 23 46 11V37L23 49Z" fill="#4c3cbb"/><path d="M9 7 32 19v10l6-3V15L15 4Z" stroke-width="1.2" fill="#d5ceff"/><path d="M5 29l10 5m-10 0 6 3" stroke="#fff" stroke-width="2.4"/></g></g></svg></a>
-<a class="project" id="delivery" href="#role4"><div><h3>On-demand Delivery</h3><p>A platform for booking drivers to pick up and deliver goods.</p><small>Edot.id · View experience ↓</small></div>
+<a class="project" id="delivery" href="#role4"><div><h3>ELog</h3><p>Short for ELogistics, ELog is an Edot.id service for booking drivers to pick up and deliver goods.</p><small>Edot.id · View experience ↓</small></div>
 <svg viewBox="0 0 120 120" aria-hidden="true" stroke="#3830a0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 <path d="M9 99h102" stroke="#beb8f2"/>
 <g class="mov"><path d="M14 40Q14 34 20 34H73V86H14Z" fill="#7265f3"/>
@@ -308,7 +308,7 @@ section{padding:45px 0}h2{gap:10px;margin-bottom:30px;font-size:clamp(30px,8.5vw
 <div class="role" id="medela"><button class="summary" type="button" aria-expanded="false" aria-controls="detail1"><small>Dec 2025 – Nov 2026</small><span><strong>PT Medela Potentia Tbk (Dexa Group)</strong>Software Developer Level 1</span><i aria-hidden="true">+</i></button><div class="drawer" id="detail1" inert><div class="detail"><p>I worked on Kappabel, an internal HR platform that helps Dexa Group manage employee records.</p><a href="#kappabel">Back to Kappabel ↑</a></div></div></div>
 <div class="role" id="reliance"><button class="summary" type="button" aria-expanded="false" aria-controls="detail2"><small>Sep 2024 – Nov 2025</small><span><strong>Reliance Capital Management</strong>Full-Stack Engineer</span><i aria-hidden="true">+</i></button><div class="drawer" id="detail2" inert><div class="detail"><p>I worked on Relipay, a mobile wallet that brings several payment methods into one app.</p><a href="#relipay">Back to Relipay ↑</a></div></div></div>
 <div class="role" id="role3"><button class="summary" type="button" aria-expanded="false" aria-controls="detail3"><small>Jun 2022 – Sep 2024</small><span><strong>Flexy Technology</strong>Back-End Engineer</span><i aria-hidden="true">+</i></button><div class="drawer" id="detail3" inert><div class="detail"><p>I developed backend services for a Distribution Management System (DMS).</p><a href="#dms">Back to DMS ↑</a></div></div></div>
-<div class="role" id="role4"><button class="summary" type="button" aria-expanded="false" aria-controls="detail4"><small>Jul 2021 – Jun 2022</small><span><strong>Edot.id (Nabati Group)</strong>Software Developer</span><i aria-hidden="true">+</i></button><div class="drawer" id="detail4" inert><div class="detail"><p>I worked on an on-demand delivery platform where customers could book a driver to pick up and deliver goods.</p><a href="#delivery">Back to On-demand Delivery ↑</a></div></div></div>
+<div class="role" id="role4"><button class="summary" type="button" aria-expanded="false" aria-controls="detail4"><small>Jul 2021 – Jun 2022</small><span><strong>Edot.id (Nabati Group)</strong>Software Developer</span><i aria-hidden="true">+</i></button><div class="drawer" id="detail4" inert><div class="detail"><p>I worked on ELog, Edot.id’s on-demand delivery service.</p><a href="#delivery">Back to ELog ↑</a></div></div></div>
 </div></section>
 <footer><a href="https://www.linkedin.com/in/indra-ahmad-firdaus" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a>@indrafrds<a href="#top">Back to top ↑</a></footer>
 <script>
@@ -518,7 +518,7 @@ function sayStack(){
 }
 
 // Cache document-space perches. Scrolling only projects them into the viewport.
-let current='',arrival=0,stops=[],destination;
+let current='',arrival=0,stops=[],destination,followingScroll=false;
 function measureRoute(){
  const n=size(),offset=scrollY;
  const blocks=obstacles(true);
@@ -556,7 +556,7 @@ function measureRoute(){
  });
  ledge('footer',$('footer'),[.47,.28,.75]);
 }
-function point(){
+function point(moving=false,stickToPerch=false){
  const v=window.visualViewport,n=size(),w=Math.min(W(),v?.width||W()),h=Math.min(H(),v?.height||H());
  const top=v?.offsetTop||0,left=v?.offsetLeft||0;
  const max=document.documentElement.scrollHeight-H();
@@ -566,11 +566,16 @@ function point(){
   const y=anchor.y-scrollY;
   if(y<top+14||y+n>top+h-15||anchor.x<left+6||anchor.x+n>left+w-6)continue;
   const priority=(scrollY<Math.max(35,stops[0].y-14)&&anchor.key==='hero')||(max-scrollY<36&&anchor.key==='footer');
-  const distance=priority?-1:Math.abs(y+n/2-focus);
+  // Keep the current perch until another is clearly closer.
+  const distance=priority?-Infinity:Math.abs(y+n/2-focus)-(stickToPerch&&anchor.key===current?26:0);
   if(distance<score){best={...anchor,y};score=distance}
  }
  // A small viewport or zoom can put every ledge out of frame.
  if(best)return best;
+ if(moving&&spot){
+  const hold=destination?.key==='gap'?destination:spot;
+  return {key:'gap',x:clamp(hold.x,left+6,left+w-n-6),y:clamp(hold.y,top+14,top+h-n-15)};
+ }
  const blocks=obstacles();
  for(let y=top+h-n-19;y>top+15;y-=12){
   for(const ratio of [.76,.25,.5,.92,.08]){
@@ -585,16 +590,44 @@ function render(p){
  host.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';
 }
 function land(to,animated){
- render(to);eyes.style.transform='';flight=0;
+ render(to);eyes.style.transform='';flight=0;followingScroll=false;
  if(animated)mood('landing',480);
  clearTimeout(arrival);
  if(stackLine)sayStack();
  else arrival=setTimeout(say,750);
 }
+function followScroll(){
+ // The scroll handler retargets this flight without restarting the wingbeats.
+ if(followingScroll)return;
+ followingScroll=true;
+ clearTimeout(arrival);
+ cancelAnimationFrame(flight);
+ mood('flying',0);
+ let previous=performance.now();
+ function tick(now){
+  const to=destination;
+  const lift=scrolling?clamp(to.y-14,0,10):0;
+  const dx=to.x-spot.x,dy=to.y-lift-spot.y;
+  const distance=Math.hypot(dx,dy);
+  if(!scrolling&&distance<1){land(to,true);return}
+  const elapsed=clamp(now-previous,0,48);
+  const step=Math.min(1-Math.exp(-elapsed/82),elapsed*1.45/Math.max(distance,1));
+  previous=now;
+  render({key:to.key,x:spot.x+dx*step,y:spot.y+dy*step});
+  flight=requestAnimationFrame(tick);
+ }
+ flight=requestAnimationFrame(tick);
+}
 function update(immediate=false){
- const to=point(),from=spot;
+ const track=touchViewport.matches&&!immediate&&!rest()&&(scrolling||followingScroll);
+ const to=point(track&&scrolling,track),from=spot;
  const shift=destination?Math.hypot(to.x-destination.x,to.y-destination.y):0;
  destination=to;
+ if(track&&from){
+  current=to.key;
+  followScroll();
+  return;
+ }
  if(!immediate&&to.key===current&&shift<48){
   if(!flight)render(to);
   return;
@@ -620,14 +653,13 @@ function update(immediate=false){
  }
  flight=requestAnimationFrame(tick);
 }
-// Touch scrolling and browser-bar changes share one settled perch update.
-let pending=0,dirty=false,layoutWidth=W();
+// Browser-bar height changes can continue after a touch fling ends.
+let pending=0,dirty=false,layoutWidth=W(),viewportScale=window.visualViewport?.scale||1;
 function refreshRoute(remeasure=false){
  dirty=dirty||remeasure;
- if(pending||touchViewport.matches&&scrolling)return;
+ if(pending)return;
  pending=requestAnimationFrame(()=>{
   pending=0;
-  if(touchViewport.matches&&scrolling)return;
   if(dirty){measureRoute();dirty=false}
   update();
  });
@@ -635,29 +667,29 @@ function refreshRoute(remeasure=false){
 function scrollPet(){
  if(!scrolling){
   scrolling=true;wake();dismiss();
-  if(touchViewport.matches&&flight){
-   cancelAnimationFrame(flight);flight=0;current='';mood('',0);eyes.style.transform='';
-  }
  }
  clearTimeout(delay);
- if(!touchViewport.matches)refreshRoute();
+ refreshRoute();
  delay=setTimeout(()=>{
   scrolling=false;
   if(dirty){measureRoute();dirty=false}
   update();
   if(!flight)say();
- },touchViewport.matches?220:550);
+ },touchViewport.matches?160:550);
 }
 function viewportChanged(){
  const width=W(),changed=layoutWidth!==width;
+ const scale=window.visualViewport?.scale||1,zoomed=scale!==1||viewportScale!==1;
  layoutWidth=width;
- if(touchViewport.matches&&!changed){scrollPet();return}
+ viewportScale=scale;
+ if(touchViewport.matches&&!changed&&!zoomed)return;
  dismiss();
  refreshRoute(changed);
 }
 function restore(){
  cancelAnimationFrame(pending);pending=0;dirty=false;clearTimeout(delay);scrolling=false;
- layoutWidth=W();dismiss();measureRoute();update(true);
+ layoutWidth=W();viewportScale=window.visualViewport?.scale||1;
+ dismiss();measureRoute();update(true);
 }
 function react(face){
  wake();dismiss();
