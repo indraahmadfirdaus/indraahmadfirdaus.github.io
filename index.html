@@ -6,16 +6,26 @@ footer{padding-right:95px;flex-wrap:wrap;gap:12px 22px}footer a:first-child{colo
 header{display:grid;grid-template-columns:1.75fr 1fr;align-items:center;gap:3%;padding-bottom:clamp(70px,11vh,140px)}
 header h1{font-size:clamp(48px,8.7vw,103px)}
 header p{max-width:32ch}
-.stack{width:100%;max-width:382px;aspect-ratio:360/296;position:relative;justify-self:center;isolation:isolate}
-.layer{position:absolute;top:var(--y);left:0;width:100%;height:23%;padding:0;border:0;background:none;color:#60606a;cursor:pointer;font:500 clamp(13px,1.35vw,15px)/1.25 Consolas,monospace;text-align:left;touch-action:manipulation}
-.layer svg{position:absolute;left:7%;width:53%;top:50%;transform:translateY(-50%);overflow:visible;pointer-events:none;transition:transform .44s cubic-bezier(.2,.8,.2,1),filter .35s;--face:#eeedf9;--side:#d5d3ed;--edge:#aaa7cb;--ink:#7c78a8}
-.layer path,.layer g{transition:fill .3s,stroke .3s}
-.layer span{position:absolute;left:67%;top:50%;transform:translateY(-50%);color:inherit;transition:color .2s}
-.layer span:before{content:"";position:absolute;top:50%;right:calc(100% + 7px);height:1px;width:clamp(12px,2vw,24px);background:currentColor;opacity:.55}
+.stack{width:100%;max-width:382px;min-width:0;justify-self:center}
+.stack-stage{aspect-ratio:360/260;position:relative;isolation:isolate}
+.stack-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stack-links path{fill:none;stroke:#c4bfdf;stroke-width:1.15}
+.stack-links circle{fill:#f8f8f5;stroke:#aaa3d0;stroke-width:1.15}
+.stack-links .stack-packet{fill:var(--accent);stroke:#f8f8f5;stroke-width:1.2;opacity:0}
+.layer{position:absolute;top:var(--y);left:0;width:100%;height:23%;z-index:var(--depth);padding:0;border:0;background:none;color:#60606a;cursor:pointer;font:500 clamp(13px,1.35vw,15px)/1.25 Consolas,monospace;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.layer svg{position:absolute;left:7%;width:53%;top:50%;transform:translateY(-50%);overflow:visible;pointer-events:none;transition:transform .46s cubic-bezier(.22,.75,.24,1);--face:#eeedf9;--side:#d5d3ed;--edge:#aaa7cb;--ink:#7c78a8}
+.layer .tile,.layer .glyph{transition:fill .28s,stroke .28s}
+.layer .effect{opacity:0}
+.layer span{position:absolute;left:68%;top:calc(50% - 3px);transform:translateY(-50%);color:inherit;transition:color .2s}
 .layer[aria-pressed=true]{z-index:4;color:var(--accent);font-weight:700}
-.layer[aria-pressed=true] svg{transform:translate(-13%,-44%);--face:#645bf5;--side:#4237ce;--edge:#382db3;--ink:white;filter:drop-shadow(0 8px 6px #372d9c26)}
+.layer[aria-pressed=true] svg{transform:translate(-12%,-50%);--face:#645bf5;--side:#4237ce;--edge:#382db3;--ink:white}
 .layer:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(hover:hover){.layer:hover{color:var(--accent)}.layer[aria-pressed=false]:hover svg{transform:translate(-5%,-48%)}}
+@media(hover:hover) and (pointer:fine){.layer:hover{color:var(--accent)}.layer[aria-pressed=false]:hover svg{transform:translate(-3%,-50%)}}
+.stack-context{display:grid;padding:15px 0 0 7%}
+.stack-context p{grid-area:1/1;margin:0;color:#505058;font:14px/1.4 Arial,Helvetica,sans-serif;letter-spacing:0;max-width:none;transition:opacity .22s ease}
+.stack-context p[aria-hidden=true]{opacity:0;pointer-events:none;user-select:none}
+.stack-context small{display:block;margin-top:3px;color:#493dc8;font:12px/1.45 Consolas,monospace}
+.stack-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:760px){header{grid-template-columns:1fr;gap:24px;padding:50px 0 56px}header h1{font-size:11.25vw}header a{margin-top:22px}.stack{max-width:315px}.layer{font-size:14px}}
 
 section{padding:68px 0 76px}
@@ -114,33 +124,155 @@ section{padding:45px 0}h2{gap:10px;margin-bottom:30px;font-size:clamp(30px,8.5vw
 }
 </style></head><body>
 <nav id="top"><b>indrafrds<span>.</span></b><div><a href="#work">Work</a><a href="#experience">Experience</a></div></nav>
-<header><div><h1>Indra Akhmad<br>Firdhaus<span>.</span></h1><p>I build software, from the interface to the infrastructure.</p><a href="#work">Explore my work ↓</a></div><div class="stack" role="group" aria-label="Explore the software stack">
-<button class="layer" type="button" aria-pressed="true" style="--y:10%">
+<header><div><h1>Indra Akhmad<br>Firdhaus<span>.</span></h1><p>I build software, from the interface to the infrastructure.</p><a href="#work">Explore my work ↓</a></div><div class="stack">
+<div class="stack-stage" role="group" aria-label="Explore the software stack">
+<svg class="stack-links" viewBox="0 0 360 260" aria-hidden="true">
+<path d="M190 54H235 M190 132H235 M190 210H235 M225 54V210"/>
+<circle cx="225" cy="54" r="2.7"/><circle cx="225" cy="132" r="2.7"/><circle cx="225" cy="210" r="2.7"/>
+<circle class="stack-packet" cx="225" cy="54" r="3.6"/>
+</svg>
+<button class="layer" type="button" aria-pressed="true" aria-controls="stack-context" style="--y:10.5%;--depth:3">
 <svg viewBox="0 0 200 120" aria-hidden="true" stroke="var(--edge)" stroke-width="1.4" stroke-linejoin="round">
-<path fill="var(--side)" d="M3 54v11q0 4 6 7l83 43q8 4 16 0l83-43q6-3 6-7V54Z"/>
-<path fill="var(--face)" d="M9 47 92 5q8-4 16 0l83 42q12 6 0 12l-83 43q-8 4-16 0L9 59Q-3 53 9 47Z"/>
-<g transform="translate(100 53) scale(1.15 .8)" stroke="var(--ink)" stroke-width="3.4" fill="none" stroke-linecap="round"><rect x="-25" y="-20" width="50" height="40" rx="5"/><path d="M-24-9H24M-15-15h1m6 0h1M-15 0h28m-28 9H0"/></g>
+<path class="tile" fill="var(--side)" d="M3 54v11q0 4 6 7l83 43q8 4 16 0l83-43q6-3 6-7V54Z"/>
+<path class="tile" fill="var(--face)" d="M9 47 92 5q8-4 16 0l83 42q12 6 0 12l-83 43q-8 4-16 0L9 59Q-3 53 9 47Z"/>
+<g class="glyph" transform="translate(100 53) scale(1.15 .8)" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round">
+<g data-part="frame"><rect x="-25" y="-20" width="50" height="40" rx="5"/><path d="M-24-9H24M-16-15h1m6 0h1"/></g>
+<rect data-part="component" x="-17" y="-2" width="11" height="14" rx="2"/>
+<path data-part="copy" d="M1 0h15M1 6h12m-12 6h7"/>
+<circle class="effect" data-part="tap" cx="13" cy="7" r="6" stroke-width="2"/>
+<path class="effect" data-part="cursor" d="M13 7v16l4-5 6-1Z" fill="#fff" stroke="#4237ce" stroke-width="1.2"/>
+</g>
 </svg><span>Frontend</span></button>
-<button class="layer" type="button" aria-pressed="false" style="--y:36%">
+<button class="layer" type="button" aria-pressed="false" aria-controls="stack-context" style="--y:40.5%;--depth:2">
 <svg viewBox="0 0 200 120" aria-hidden="true" stroke="var(--edge)" stroke-width="1.4" stroke-linejoin="round">
-<path fill="var(--side)" d="M3 54v11q0 4 6 7l83 43q8 4 16 0l83-43q6-3 6-7V54Z"/>
-<path fill="var(--face)" d="M9 47 92 5q8-4 16 0l83 42q12 6 0 12l-83 43q-8 4-16 0L9 59Q-3 53 9 47Z"/>
-<g transform="translate(100 53) scale(1.15 .8)" stroke="var(--ink)" stroke-width="3.4" fill="none" stroke-linecap="round"><ellipse cy="-15" rx="20" ry="8"/><path d="M-20-15v30a20 8 0 0 0 40 0v-30M-20 0a20 8 0 0 0 40 0"/></g>
+<path class="tile" fill="var(--side)" d="M3 54v11q0 4 6 7l83 43q8 4 16 0l83-43q6-3 6-7V54Z"/>
+<path class="tile" fill="var(--face)" d="M9 47 92 5q8-4 16 0l83 42q12 6 0 12l-83 43q-8 4-16 0L9 59Q-3 53 9 47Z"/>
+<g class="glyph" transform="translate(100 53) scale(1.15 .8)" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round">
+<path class="effect" data-part="process" fill="#fff" stroke="none" d="M-20-15a20 8 0 0 0 40 0v11a20 8 0 0 1-40 0Z"/>
+<ellipse cy="-15" rx="20" ry="8"/><path d="M-20-15v30a20 8 0 0 0 40 0v-30M-20 0a20 8 0 0 0 40 0"/>
+<path class="effect" data-part="track" d="M-54 0h30m48 0h30" stroke-width="1.5" stroke-dasharray="2 4"/>
+<rect class="effect" data-part="request" x="-58" y="-3.5" width="7" height="7" rx="1.4" fill="#fff" stroke="none"/>
+<rect class="effect" data-part="response" x="24" y="-3.5" width="7" height="7" rx="1.4" fill="#fff" stroke="none"/>
+</g>
 </svg><span>Backend</span></button>
-<button class="layer" type="button" aria-pressed="false" style="--y:62%">
+<button class="layer" type="button" aria-pressed="false" aria-controls="stack-context" style="--y:70.5%;--depth:1">
 <svg viewBox="0 0 200 120" aria-hidden="true" stroke="var(--edge)" stroke-width="1.4" stroke-linejoin="round">
-<path fill="var(--side)" d="M3 54v11q0 4 6 7l83 43q8 4 16 0l83-43q6-3 6-7V54Z"/>
-<path fill="var(--face)" d="M9 47 92 5q8-4 16 0l83 42q12 6 0 12l-83 43q-8 4-16 0L9 59Q-3 53 9 47Z"/>
-<g transform="translate(100 53) scale(1.15 .8)" stroke="var(--ink)" stroke-width="3.4" fill="none" stroke-linecap="round"><rect x="-25" y="-20" width="50" height="17" rx="4"/><rect x="-25" y="3" width="50" height="17" rx="4"/><path d="M-16-11h2m-2 22h2M5-11h10M5 11h10"/></g>
+<path class="tile" fill="var(--side)" d="M3 54v11q0 4 6 7l83 43q8 4 16 0l83-43q6-3 6-7V54Z"/>
+<path class="tile" fill="var(--face)" d="M9 47 92 5q8-4 16 0l83 42q12 6 0 12l-83 43q-8 4-16 0L9 59Q-3 53 9 47Z"/>
+<g class="glyph" transform="translate(100 53) scale(1.15 .8)" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round">
+<g data-part="server-top"><rect x="-25" y="-20" width="50" height="17" rx="4"/><path d="M5-11h10"/></g>
+<g data-part="server-bottom"><rect x="-25" y="3" width="50" height="17" rx="4"/><path d="M5 11h10"/></g>
+<circle data-part="status-top" cx="-15" cy="-11" r="2.6" fill="var(--ink)" stroke="none"/>
+<circle data-part="status-bottom" cx="-15" cy="11" r="2.6" fill="var(--ink)" stroke="none"/>
+<path class="effect" data-part="deployed" pathLength="1" d="m33 2 6 6 11-13" stroke-dasharray="1"/>
+</g>
 </svg><span>DevOps</span></button>
+</div>
+<div class="stack-context" id="stack-context">
+<p>Interfaces people interact with.<small>React · Next.js · TypeScript</small></p>
+<p aria-hidden="true">APIs and data behind the interface.<small>Go · Node.js · PostgreSQL</small></p>
+<p aria-hidden="true">Deployments that keep software running.<small>Docker · Kubernetes · CI/CD</small></p>
+</div>
+<div class="stack-status" role="status" aria-atomic="true"></div>
 </div></header>
 <script>
-const layers = document.querySelectorAll('.layer');
-for (const layer of layers) {
-  layer.addEventListener('click', () => {
-    for (const item of layers) item.setAttribute('aria-pressed', String(item === layer));
-  });
-}
+(() => {
+  const stack = document.querySelector('.stack');
+  const layers = [...stack.querySelectorAll('.layer')];
+  const captions = [...stack.querySelectorAll('.stack-context p')];
+  const status = stack.querySelector('.stack-status');
+  const packet = stack.querySelector('.stack-packet');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const visited = new Set();
+  const dialogue = ['Making pixels behave!', 'The magic behind the screen.', 'Keeping everything alive.'];
+  let active = 0;
+  let animations = [];
+
+  function stop() {
+    for (const animation of animations) animation.cancel();
+    animations = [];
+  }
+
+  function play(target, frames, duration, delay = 0, easing = 'ease-out') {
+    const animation = target.animate(frames, {duration, delay, easing, fill: 'both'});
+    animations.push(animation);
+    animation.onfinish = () => animation.cancel();
+  }
+
+  const reveal = [{opacity: 0, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}];
+  function travel(x, y, startY = 0) {
+    return [
+      {opacity: 0, transform: `translateY(${startY}px)`},
+      {opacity: 1, offset: .16},
+      {opacity: 1, offset: .74},
+      {opacity: 0, transform: `translate(${x}px, ${startY + y}px)`}
+    ];
+  }
+
+  const sequences = [
+    (part) => {
+      play(part('frame'), reveal, 360);
+      play(part('component'), reveal, 300, 250);
+      play(part('copy'), reveal, 300, 410);
+      play(part('cursor'), [
+        {opacity: 0, transform: 'translate(27px, 13px)'},
+        {opacity: 1, offset: .2},
+        {opacity: 1, transform: 'none', offset: .58},
+        {opacity: 1, transform: 'translateY(2px)', offset: .67},
+        {opacity: 1, transform: 'none', offset: .77},
+        {opacity: 0, transform: 'translate(6px, 4px)'}
+      ], 940, 580, 'ease-in-out');
+      play(part('tap'), [{opacity: 0}, {opacity: .65, offset: .24}, {opacity: 0}], 360, 1190);
+    },
+    (part) => {
+      play(part('track'), [{opacity: 0}, {opacity: .6, offset: .2}, {opacity: .6, offset: .8}, {opacity: 0}], 1340, 160);
+      play(part('request'), travel(31, 0), 470, 220, 'linear');
+      play(part('process'), [
+        {opacity: 0, transform: 'none'},
+        {opacity: .45, offset: .25},
+        {opacity: .35, offset: .73},
+        {opacity: 0, transform: 'translateY(16px)'}
+      ], 580, 560, 'ease-in-out');
+      play(part('response'), travel(31, 0), 470, 1010, 'linear');
+    },
+    (part) => {
+      play(part('server-top'), reveal, 360);
+      play(part('server-bottom'), reveal, 360, 200);
+      const boot = [{opacity: 0}, {opacity: .46, offset: .35}, {opacity: .28, offset: .55}, {opacity: 1}];
+      play(part('status-top'), boot, 450, 300);
+      play(part('status-bottom'), boot, 450, 550);
+      play(part('deployed'), [
+        {opacity: 0, strokeDashoffset: 1},
+        {opacity: 1, strokeDashoffset: 0, offset: .36},
+        {opacity: 1, strokeDashoffset: 0, offset: .72},
+        {opacity: 0, strokeDashoffset: 0}
+      ], 660, 930);
+    }
+  ];
+
+  layers.forEach((layer, index) => layer.addEventListener('click', () => {
+    stop();
+    if (active !== index) {
+      layers[active].setAttribute('aria-pressed', 'false');
+      captions[active].setAttribute('aria-hidden', 'true');
+      layer.setAttribute('aria-pressed', 'true');
+      captions[index].removeAttribute('aria-hidden');
+      const [description, technologies] = captions[index].childNodes;
+      status.textContent = `${description.textContent} ${technologies.textContent}`;
+    }
+    if (!reduce.matches) {
+      // A replay uses the adjacent layer as the packet's starting point.
+      const from = active === index ? (index === 0 ? 1 : index - 1) : active;
+      const distance = index - from;
+      play(packet, travel(0, distance * 78, from * 78), Math.abs(distance) === 2 ? 790 : 650, 40, 'ease-in-out');
+      sequences[index](name => layer.querySelector(`[data-part="${name}"]`));
+    }
+    active = index;
+    visited.add(index);
+    stack.dispatchEvent(new CustomEvent('stack-select', {detail: {line: dialogue[index], complete: visited.size === layers.length}}));
+  }));
+  reduce.addEventListener('change', stop);
+})();
 </script>
 <section id="work"><h2><sup>01</sup>Selected work</h2>
 <div class="feature"><div><div class="eyebrow">PERSONAL PROJECT</div><h3>Finara</h3>
@@ -253,7 +385,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inhe
 @keyframes up{from{opacity:0;transform:translateY(5px)}}@keyframes float{50%{transform:translateY(-4px)}}
 
 
-#talk{position:absolute;bottom:auto;right:auto;max-width:min(184px,54vw);font-size:13px;padding:9px 12px;border-radius:14px;pointer-events:auto;animation:none}
+#talk{position:absolute;bottom:auto;right:auto;max-width:min(184px,50vw);font-size:13px;padding:9px 12px;border-radius:14px;pointer-events:auto;animation:none}
 #head,#body,#tail,#feet,#left,#right,#shade{transform-box:view-box}
 #shade{transform-origin:50px 92px;transition:opacity .15s,transform .15s}
 #feet{transform-origin:50px 86px;transition:transform .18s}
@@ -303,7 +435,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;padding:0;color:inhe
 <text id="zzz" x="56" y="13" font-size="16" font-weight="bold" fill="#524bb1">z Z</text></svg></div>
 `;
 const q=s=>root.querySelector(s),pet=q('#pet'),talk=q('#talk'),eyes=q('#pupils'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const touchViewport=matchMedia('(pointer: coarse)');
 let last=Date.now(),nextChat=0,hide,reset,delay,spot,flight=0,scrolling=false;
+let bubbleFade,stackLine,stackCelebrated=false;
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const rest=()=>reduce.matches||document.hidden;
 const W=()=>document.documentElement.clientWidth,H=()=>innerHeight,size=()=>pet.offsetWidth;
@@ -313,7 +447,9 @@ function mood(name,d=1500){
  clearTimeout(reset);pet.className=name;
  if(d)reset=setTimeout(()=>pet.className='',d);
 }
-function dismiss(){clearTimeout(hide);talk.hidden=true}
+function dismiss(){
+ clearTimeout(hide);bubbleFade?.cancel();talk.hidden=true;stackLine=undefined;
+}
 function wake(){
  last=Date.now();
  if(!flight&&pet.matches('.sleep,.drowsy'))mood('surprise',850);
@@ -323,11 +459,11 @@ function obstacles(full=false){
  const out=[],range=document.createRange();
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  for(let n=walker.nextNode();n;n=walker.nextNode()){
-  if(!n.textContent.trim()||n.parentElement.closest('script,style,svg,[inert],.demo'))continue;
+  if(!n.textContent.trim()||n.parentElement.closest('script,style,svg,[inert],.demo,.stack-context,.stack-status'))continue;
   range.selectNodeContents(n);
   for(const r of range.getClientRects())if((full||r.bottom>0&&r.top<H())&&r.width&&!(full&&n.parentElement.closest("h1")))out.push(r);
  }
- for(const el of all('nav a,header a,.layer svg,.project svg,.demo,.cta,footer a,.summary i,.detail a:not([inert] a)')){
+ for(const el of all('nav a,header a,.layer svg,.stack-context,.project svg,.demo,.cta,footer a,.summary i,.detail a:not([inert] a)')){
   const r=el.getBoundingClientRect();if(full||r.bottom>0&&r.top<H())out.push(r);
  }
  return out;
@@ -335,20 +471,50 @@ function obstacles(full=false){
 function clear(x,y,w,h,blocks,pad=5){
  return x>=6&&y>=8&&x+w<=W()-6&&y+h<=H()-8&&!blocks.some(r=>x<r.right+pad&&x+w>r.left-pad&&y<r.bottom+pad&&y+h>r.top-pad);
 }
-function say(){
- if(flight||scrolling||rest()||!spot||Date.now()<nextChat||Date.now()-last>30000)return;
- const messages={hero:'Hi, I’m Ino!',stack:'Try switching layers!',work:'Here’s what Indra builds.',finara:'Where did my snack money go?',relipay:'I’m keeping an eye on that card.',kappabel:'Do owls get an ID too?',dms:'Careful with that top box!',delivery:'Race you there!',experience:'Indra’s now at Jasa Marga.',footer:'Thanks for stopping by!'};
- const key=messages[spot.key]?spot.key:scrollY<80?'hero':$('#experience').getBoundingClientRect().top<H()*.5?'experience':'work';
- if(seen.has(key))return;
+function showLine(line,explicit=false){
+ const wasHidden=talk.hidden;
  const n=size(),{x,y}=spot,blocks=obstacles();
- talk.firstElementChild.textContent=messages[key];talk.hidden=false;
+ if(talk.firstElementChild.textContent!==line)talk.firstElementChild.textContent=line;
+ talk.hidden=false;
  const w=talk.offsetWidth,h=talk.offsetHeight;
  const cx=clamp(x+(n-w)/2,10,W()-w-10),cy=y+(n-h)/2;
- const pos=[[x-w-10,cy],[x+n+10,cy],[cx,y-h-10],[cx,y+n+9]].find(([a,b])=>clear(a,b,w,h,blocks,10));
+ const candidates=[[x-w-10,cy],[x+n+10,cy],[cx,y-h-10],[cx,y+n+9]];
+ if(explicit){
+  const left=8,right=W()-w-8,top=12,bottom=H()-h-12;
+  blocks.push({left:x+4,right:x+n-4,top:y+5,bottom:y+n-5});
+  candidates.push([left,y-h*.55],[right,y-h*.55],
+   [left,y+n+9],[right,y+n+9],[left,y-h-10],[right,y-h-10],
+   [right,top],[left,top],[right,bottom],[left,bottom]);
+ }
+ const pos=candidates.find(([a,b])=>clear(a,b,w,h,blocks,8))||
+  (explicit?[cx,clamp(y-h-9,8,H()-h-8)]:null);
  if(!pos){dismiss();return}
  talk.style.left=(pos[0]-x)+'px';talk.style.top=(pos[1]-y)+'px';
- talk.animate([{opacity:0},{opacity:1}],{duration:200});
+ if(wasHidden&&!reduce.matches)bubbleFade=talk.animate([{opacity:0},{opacity:1}],{duration:180});
+ return true;
+}
+function say(){
+ if(stackLine){sayStack();return}
+ if(flight||scrolling||rest()||!spot||!talk.hidden||Date.now()<nextChat||Date.now()-last>30000)return;
+ const messages={hero:'Hi, I’m Ino!',stack:'Try switching layers!',work:'Here’s what Indra builds.',finara:'Where did my snack money go?',relipay:'I’m keeping an eye on that card.',kappabel:'Do owls get an ID too?',dms:'Careful with that top box!',delivery:'Race you there!',experience:'Indra’s now at Jasa Marga.',footer:'Thanks for stopping by!'};
+ const key=messages[spot.key]?spot.key:scrollY<80?'hero':$('#experience').getBoundingClientRect().top<H()*.5?'experience':'work';
+ if(seen.has(key)||!showLine(messages[key]))return;
  seen.add(key);nextChat=Date.now()+26000;hide=setTimeout(dismiss,3900);
+}
+function sayStack(){
+ if(!stackLine||flight||!spot||document.hidden)return;
+ const {line,complete}=stackLine;
+ stackLine=undefined;
+ clearTimeout(hide);
+ showLine(line,true);
+ if(!rest())mood('look',1050);
+ hide=setTimeout(()=>{
+  if(!complete||stackCelebrated){dismiss();return}
+  stackCelebrated=true;
+  showLine("You've seen the whole stack!",true);
+  if(!rest())mood('happy',900);
+  hide=setTimeout(dismiss,3200);
+ },complete&&!stackCelebrated?1850:2600);
 }
 
 // Cache document-space perches. Scrolling only projects them into the viewport.
@@ -369,8 +535,8 @@ function measureRoute(){
  const d=letter.getBoundingClientRect();
  const top=name.getBoundingClientRect().top+font*.121;
  stops.push({key:'hero',x:Math.round(d.left+d.width*.48-n/2),y:Math.round(top-n*.91+offset)});
- const stack=$('.layer svg').getBoundingClientRect();
- if(W()<=760)add('stack',stack.left+stack.width/2,stack.top-4);
+ const stack=$('.stack-stage').getBoundingClientRect();
+ if(W()<=760)add('stack',stack.left+stack.width*.34,stack.top-4);
  function ledge(key,el,ratios,bottom=false){
   const r=el.getBoundingClientRect();
   for(const frac of ratios)if(add(key,r.left+r.width*frac,bottom?r.bottom-1:r.top))break;
@@ -422,7 +588,8 @@ function land(to,animated){
  render(to);eyes.style.transform='';flight=0;
  if(animated)mood('landing',480);
  clearTimeout(arrival);
- arrival=setTimeout(say,750);
+ if(stackLine)sayStack();
+ else arrival=setTimeout(say,750);
 }
 function update(immediate=false){
  const to=point(),from=spot;
@@ -432,7 +599,9 @@ function update(immediate=false){
   if(!flight)render(to);
   return;
  }
- current=to.key;dismiss();clearTimeout(arrival);cancelAnimationFrame(flight);
+ current=to.key;
+ if(!stackLine)dismiss();
+ clearTimeout(arrival);cancelAnimationFrame(flight);
  if(immediate||rest()||!from){
   mood('',0);land(to,false);return;
  }
@@ -451,42 +620,59 @@ function update(immediate=false){
  }
  flight=requestAnimationFrame(tick);
 }
-// Mobile browser bars resize the visual viewport during momentum scrolling.
+// Touch scrolling and browser-bar changes share one settled perch update.
 let pending=0,dirty=false,layoutWidth=W();
 function refreshRoute(remeasure=false){
  dirty=dirty||remeasure;
- if(pending)return;
+ if(pending||touchViewport.matches&&scrolling)return;
  pending=requestAnimationFrame(()=>{
   pending=0;
+  if(touchViewport.matches&&scrolling)return;
   if(dirty){measureRoute();dirty=false}
   update();
  });
 }
 function scrollPet(){
- scrolling=true;wake();dismiss();clearTimeout(delay);
- refreshRoute();
- delay=setTimeout(()=>{scrolling=false;update();if(!flight)say()},550);
+ if(!scrolling){
+  scrolling=true;wake();dismiss();
+  if(touchViewport.matches&&flight){
+   cancelAnimationFrame(flight);flight=0;current='';mood('',0);eyes.style.transform='';
+  }
+ }
+ clearTimeout(delay);
+ if(!touchViewport.matches)refreshRoute();
+ delay=setTimeout(()=>{
+  scrolling=false;
+  if(dirty){measureRoute();dirty=false}
+  update();
+  if(!flight)say();
+ },touchViewport.matches?220:550);
 }
 function viewportChanged(){
- dismiss();
  const width=W(),changed=layoutWidth!==width;
  layoutWidth=width;
+ if(touchViewport.matches&&!changed){scrollPet();return}
+ dismiss();
  refreshRoute(changed);
 }
 function restore(){
- cancelAnimationFrame(pending);pending=0;dirty=false;
+ cancelAnimationFrame(pending);pending=0;dirty=false;clearTimeout(delay);scrolling=false;
  layoutWidth=W();dismiss();measureRoute();update(true);
 }
 function react(face){
  wake();dismiss();
  if(!flight&&!rest())mood(face,1050);
 }
-all('.layer,.demo button').forEach(el=>el.addEventListener('click',()=>react('happy')));
+$('.stack').addEventListener('stack-select',({detail})=>{
+ wake();clearTimeout(hide);clearTimeout(arrival);nextChat=Date.now()+4500;
+ stackLine=detail;
+ sayStack();
+});
+$('.demo button').addEventListener('click',()=>react('happy'));
 all('button.summary,.project').forEach(el=>el.addEventListener('click',()=>react('curious')));
 const layout=new ResizeObserver(()=>{dismiss();refreshRoute(true)});
 layout.observe(document.body);
 all('.role').forEach(el=>layout.observe(el));
-$('.layer svg').addEventListener('transitionend',()=>refreshRoute(true));
 talk.onclick=dismiss;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();wake()});
 window.addEventListener('scroll',scrollPet,{passive:true});
