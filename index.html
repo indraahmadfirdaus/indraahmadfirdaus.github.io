@@ -187,6 +187,7 @@ section{padding:45px 0}h2{gap:10px;margin-bottom:30px;font-size:clamp(30px,8.5vw
   const dialogue = ['Making pixels behave!', 'The magic behind the screen.', 'Keeping everything alive.'];
   let active = 0;
   let animations = [];
+  let introObserver;
 
   function stop() {
     for (const animation of animations) animation.cancel();
@@ -250,7 +251,12 @@ section{padding:45px 0}h2{gap:10px;margin-bottom:30px;font-size:clamp(30px,8.5vw
     }
   ];
 
+  function playLayer(index) {
+    sequences[index](name => layers[index].querySelector(`[data-part="${name}"]`));
+  }
+
   layers.forEach((layer, index) => layer.addEventListener('click', () => {
+    introObserver?.disconnect();
     stop();
     if (active !== index) {
       layers[active].setAttribute('aria-pressed', 'false');
@@ -265,13 +271,27 @@ section{padding:45px 0}h2{gap:10px;margin-bottom:30px;font-size:clamp(30px,8.5vw
       const from = active === index ? (index === 0 ? 1 : index - 1) : active;
       const distance = index - from;
       play(packet, travel(0, distance * 78, from * 78), Math.abs(distance) === 2 ? 790 : 650, 40, 'ease-in-out');
-      sequences[index](name => layer.querySelector(`[data-part="${name}"]`));
+      playLayer(index);
     }
     active = index;
     visited.add(index);
     stack.dispatchEvent(new CustomEvent('stack-select', {detail: {line: dialogue[index], complete: visited.size === layers.length}}));
   }));
   reduce.addEventListener('change', stop);
+
+  if (!reduce.matches) {
+    const {top, bottom} = layers[0].getBoundingClientRect();
+    if (top < innerHeight && bottom > 0 && (!location.hash || location.hash === '#top')) {
+      playLayer(0);
+    } else {
+      introObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        introObserver.disconnect();
+        if (!reduce.matches && !visited.size) playLayer(0);
+      });
+      introObserver.observe(layers[0]);
+    }
+  }
 })();
 </script>
 <section id="work"><h2><sup>01</sup>Selected work</h2>
@@ -611,7 +631,8 @@ function followScroll(){
   const distance=Math.hypot(dx,dy);
   if(!scrolling&&distance<1){land(to,true);return}
   const elapsed=clamp(now-previous,0,48);
-  const step=Math.min(1-Math.exp(-elapsed/82),elapsed*1.45/Math.max(distance,1));
+  const maxSpeed=.58; // CSS pixels per millisecond, independent of scroll speed.
+  const step=Math.min(1-Math.exp(-elapsed/108),elapsed*maxSpeed/Math.max(distance,1));
   previous=now;
   render({key:to.key,x:spot.x+dx*step,y:spot.y+dy*step});
   flight=requestAnimationFrame(tick);
